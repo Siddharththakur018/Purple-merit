@@ -1,0 +1,50 @@
+import { test, expect, type Page } from "@playwright/test";
+
+test.use({ channel: "chrome", viewport: { width: 1440, height: 900 } });
+const base = process.env.TEST_URL || "http://localhost:3000";
+const click = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).click();
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(base);
+  await click(page, "Sign In");
+});
+
+test("inline validation and returning account", async ({ page }) => {
+  await expect(page).toHaveTitle("Creators.app");
+  const input = page.getByPlaceholder("you@email.com");
+  await input.fill("missing-at");
+  await click(page, "Continue with Email");
+  await expect(page.getByRole("dialog").getByRole("alert")).toHaveText("Please enter a valid email address.");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  const dialog = page.getByRole("dialog");
+  const box = await dialog.boundingBox();
+  expect(Math.abs(box!.y + box!.height / 2 - 450)).toBeLessThan(2);
+  expect(await dialog.evaluate(el => getComputedStyle(el, "::backdrop").backdropFilter)).toBe("none");
+  await input.fill("demo@creators.app");
+  await click(page, "Continue with Email");
+  await page.getByPlaceholder("Enter your password").fill("Creator123!");
+  await click(page, "Log In");
+  await expect(page).toHaveURL(base + "/dashboard/bookings");
+  await expect(page.getByText(/Manage availability/).first()).toBeVisible();
+  await page.goto(base + "/dashboard");
+  await page.reload();
+  await expect(page.getByText(/Good (morning|afternoon|evening)/i)).toBeVisible();
+  await expect(page).toHaveURL(base + "/dashboard");
+});
+
+test("new account reaches availability via onboarding", async ({ page }) => {
+  await page.getByPlaceholder("you@email.com").fill("newuser123@gmail.com");
+  await click(page, "Continue with Email");
+  await page.getByPlaceholder("Create a password").fill("Example123!");
+  await click(page, "Create Account");
+  await page.getByPlaceholder("First name").fill("Test");
+  await page.getByPlaceholder("Last name").fill("Reviewer");
+  await page.setInputFiles('input[type=file]', "public/calls/req-priya.png");
+  await click(page, "Save Photo");
+  await click(page, "Continue");
+  await click(page, "Skip to Dashboard");
+  await expect(page).toHaveURL(base + "/dashboard/bookings");
+  await page.getByRole("link", { name: "Set up bookings" }).click();
+  await expect(page.getByText("Weekly hours")).toBeVisible();
+});
