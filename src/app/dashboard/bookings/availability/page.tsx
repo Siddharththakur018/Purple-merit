@@ -69,7 +69,7 @@ export default function AvailabilityPage() {
 
 function Editor({ contact }: { contact: string }) {
   const router = useRouter();
-  const tabs = useSearchParams().has("tabs");
+  const tabbed = useSearchParams().has("tabs");
   const [saved, setSaved] = useState(() => getAvailability(contact));
   const [settings, set] = useState(saved);
   const [saving, busy] = useState(false);
@@ -82,7 +82,6 @@ function Editor({ contact }: { contact: string }) {
   const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const link = "creator.link/" + (getProfile(contact)?.username || "you");
   const switching = leave === "pricing";
-  const tabbed = tabs || calendar || !!leave || pricing;
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => notify(""), 3000);

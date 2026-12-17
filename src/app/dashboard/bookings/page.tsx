@@ -1,6 +1,5 @@
 "use client";
 
-import { getProfile } from "@/lib/demo-accounts";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -19,7 +18,6 @@ import RequestPanel from "@/components/dashboard/RequestPanel";
 import DeclineModal from "@/components/dashboard/DeclineModal";
 import {
   CalendarDays,
-  Handshake,
   Radio,
   Check,
   Bell,
@@ -291,8 +289,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
     : Infinity;
   const canJoin = minutes <= 10;
   const live = minutes <= 0;
-  const expanded = !!openId || !!declineTarget;
-  const photos = !expanded && !canJoin && !undo && !menu;
+  const photos = !canJoin && !undo;
   const sameDay =
     next &&
     new Date(next.scheduledAt).toDateString() === new Date(now).toDateString();
@@ -326,51 +323,33 @@ function ConfiguredBookings({ contact }: { contact: string }) {
           <CalendarDays size={15} />
           Manage availability &amp; Pricing
         </Link>
-        {expanded && (
-          <span className="solid">
-            <Handshake size={16} />
-            Schedule a brand call
-          </span>
-        )}
       </header>
-      {!expanded && (
-        <div className="stats">
-          {["live streams", "video calls", "audio calls", "bookings"].map(
-            (label) => (
-              <div key={label}>
-                <div className="flex h-16 gap-1 rounded bg-[#f5f5f5] p-1.5 text-[15px] leading-[22px] text-[#757575]">
-                  <Radio
-                    className="rounded bg-[#e7dfed] p-0.5 text-purple-800"
-                    size={19}
-                  />
-                  <div>
-                    Total {label}
-                    <b className="block text-lg text-black">1,000</b>
-                  </div>
-                </div>
-                <div className="mt-5 flex items-center gap-1.5 text-base text-[#969696]">
-                  <TrendingUp size={17} color="#309f32" />
-                  <strong className="font-medium text-[#309f32]">
-                    +12
-                  </strong>{" "}
-                  from last week
+      <div className="stats">
+        {["live streams", "video calls", "audio calls", "bookings"].map(
+          (label) => (
+            <div key={label}>
+              <div className="flex h-16 gap-1 rounded bg-[#f5f5f5] p-1.5 text-[15px] leading-[22px] text-[#757575]">
+                <Radio
+                  className="rounded bg-[#e7dfed] p-0.5 text-purple-800"
+                  size={19}
+                />
+                <div>
+                  Total {label}
+                  <b className="block text-lg text-black">1,000</b>
                 </div>
               </div>
-            ),
-          )}
-        </div>
-      )}
-      <div className={"calls " + (expanded ? "mt-7" : "")}>
+              <div className="mt-5 flex items-center gap-1.5 text-base text-[#969696]">
+                <TrendingUp size={17} color="#309f32" />
+                <strong className="font-medium text-[#309f32]">+12</strong> from
+                last week
+              </div>
+            </div>
+          ),
+        )}
+      </div>
+      <div className="calls">
         <section className="min-w-0">
           <div className="flex items-center">
-            {expanded && (
-              <div className="flex rounded-xl border border-(--line) p-1 text-sm font-semibold">
-                <span className="px-4 py-2">Brands</span>
-                <span className="rounded-lg bg-(--ink) px-4 py-2 text-white">
-                  Fans
-                </span>
-              </div>
-            )}
             <button
               className="ml-auto flex items-center gap-1.5 font-medium"
               onClick={() => show("Past calls")}
@@ -423,13 +402,13 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 <CalendarDays size={13} />
                 {callDay(r)} · {interval(r)}
               </div>
-              {r.id === "req-priya" && (!canJoin || expanded || menu) && (
+              {r.id === "req-priya" && !canJoin && (
                 <div className="-mt-1 mb-3.5 flex w-fit items-center gap-1.5 rounded-md bg-(--soft) px-2 py-0.5 text-[11px] font-medium">
                   <Clock size={11} />1 other request for this time · the first
                   one you accept gets the slot
                 </div>
               )}
-              {(expanded || undo) && r.message && (
+              {undo && r.message && (
                 <p className="mb-4">
                   “{r.message.split("! ")[0]}
                   {r.message.includes("! ") ? "!" : ""}”
@@ -446,7 +425,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                   Decline
                 </button>
                 <button className="solid" onClick={() => accept(r.id)}>
-                  {(expanded || undo) && <Check size={14} />}Accept
+                  {undo && <Check size={14} />}Accept
                 </button>
               </div>
             </article>
@@ -688,21 +667,6 @@ function ConfiguredBookings({ contact }: { contact: string }) {
               <ChevronRight size={13} />
             </span>
           </button>
-          {declineTarget && (
-            <div className="panel mt-4 grid gap-3">
-              <h3>Your booking link</h3>
-              <p className="text-xs leading-[17px]">
-                One link for everyone — bio, stories, emails, media kit. Fans
-                and brands book from the same hours and tell us who they are
-                when booking.
-              </p>
-              <div className="flex items-center justify-between rounded-lg bg-(--soft) p-2">
-                creator.link/{getProfile(contact)?.username || "you"}
-                <b className="action">Copy</b>
-              </div>
-              <b className="text-xs">↗ Preview booking page</b>
-            </div>
-          )}
         </aside>
       </div>
       {info && (
