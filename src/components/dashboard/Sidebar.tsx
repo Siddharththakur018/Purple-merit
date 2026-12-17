@@ -1,0 +1,175 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getProfile, type Profile } from "@/lib/demo-accounts";
+
+import {
+  House,
+  CalendarDays,
+  MessageCircleMore,
+  ChartColumnIncreasing,
+  Handshake,
+  Zap,
+  Images,
+  Wallet,
+  BookOpen,
+  ChevronRight,
+  ChevronsUpDown,
+  Menu,
+} from "lucide-react";
+const groups = [
+  [
+    "Overview",
+    [
+      ["Home", House, "/dashboard"],
+      ["Bookings", CalendarDays, "/dashboard/bookings"],
+      ["Messages", MessageCircleMore],
+      ["Analytics", ChartColumnIncreasing],
+    ],
+  ],
+  [
+    "Main",
+    [
+      ["Brands & Work", Handshake],
+      ["DM Automation", Zap],
+      ["Scheduling Posts", Images],
+    ],
+  ],
+  [
+    "More",
+    [
+      ["Wallet & Earnings", Wallet],
+      ["Learn & Earn", BookOpen],
+    ],
+  ],
+] as const;
+function initials(profile: Profile | null, fallback: string) {
+  if (profile && (profile.firstName || profile.lastName)) {
+    return (
+      `${profile.firstName[0] ?? ""}${profile.lastName[0] ?? ""}`.toUpperCase() ||
+      fallback
+    );
+  }
+  return fallback;
+}
+
+function AvatarBadge({
+  profile,
+  size = "size-8",
+}: {
+  profile: Profile | null;
+  size?: string;
+}) {
+  return (
+    <span
+      className={`grid ${size} shrink-0 place-items-center overflow-hidden rounded-full bg-[#2b2b2b] text-xs text-white`}
+    >
+      {profile?.avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={profile.avatar} alt="" className="size-full object-cover" />
+      ) : (
+        initials(profile, "?")
+      )}
+    </span>
+  );
+}
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const { user } = useAuth();
+
+  const contact = user ? ("email" in user ? user.email : user.phone) : null;
+
+  const profile = contact ? getProfile(contact) : null;
+  const name = profile
+    ? `${profile.firstName} ${profile.lastName}`.trim()
+    : "Your account";
+  const username = profile?.username ?? "you";
+
+  return (
+    <aside className="rail">
+      <div className="flex items-center gap-2 font-bold">
+        <span className="size-6 rounded-md bg-[#18171e]" />
+        Creators.app
+        <button
+          aria-label="Menu"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="ml-auto md:hidden"
+        >
+          <Menu />
+        </button>
+      </div>
+      <div
+        className={
+          expanded ? "flex flex-1 flex-col" : "hidden flex-1 flex-col md:flex"
+        }
+      >
+        <div className="mt-6 mb-[14px] text-xs uppercase text-[#6d6c79]">
+          Your website
+        </div>
+        <Link href="/" className="rail-card">
+          <AvatarBadge profile={profile} />
+          <span className="truncate">creators.app/{username}</span>
+          <ChevronRight className="ml-auto" />
+        </Link>
+        {groups.map(([title, items]) => (
+          <nav key={title}>
+            <div className="my-2 mt-6 px-2.5 text-xs uppercase text-[#6d6c79]">
+              {title}
+            </div>
+            {items.map(([label, Icon, href]) => {
+              const content = (
+                <>
+                  <Icon />
+                  {label}
+                  {label === "Brands & Work" && (
+                    <span className="ml-auto grid size-[18px] place-items-center rounded-full bg-[#eb454c] text-xs text-white">
+                      3
+                    </span>
+                  )}
+                </>
+              );
+              return href ? (
+                <Link
+                  key={label}
+                  href={href}
+                  onClick={() => setExpanded(false)}
+                  aria-current={
+                    href === "/dashboard"
+                      ? pathname === href
+                        ? "page"
+                        : undefined
+                      : pathname.startsWith(href)
+                        ? "page"
+                        : undefined
+                  }
+                >
+                  {content}
+                </Link>
+              ) : (
+                <span key={label}>{content}</span>
+              );
+            })}
+          </nav>
+        ))}
+        <div className="mt-auto pt-6">
+          <Link href="/" className="rail-card gap-3">
+            <AvatarBadge profile={profile} />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium">{name}</span>
+              <span className="mt-1 block truncate text-[11px] text-[#6d6c79]">
+                {contact}
+              </span>
+            </span>
+            <ChevronsUpDown className="ml-auto" />
+          </Link>
+        </div>
+      </div>
+    </aside>
+  );
+}
