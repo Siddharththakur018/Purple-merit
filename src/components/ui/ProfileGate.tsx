@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getProfile, saveProfile, type Profile } from "@/lib/demo-accounts";
 import ProfileCompletion from "./ProfileCompletion";
@@ -22,7 +22,6 @@ export default function ProfileGate() {
 }
 function ProfileSetup({ contact }: { contact: string }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [profile, setProfile] = useState(() => getProfile(contact));
   const [stage, setStage] = useState<"profile" | "website">("profile");
   const [pendingProfile, setPendingProfile] = useState<PendingProfile | null>(
@@ -40,8 +39,7 @@ function ProfileSetup({ contact }: { contact: string }) {
               const complete: Profile = { ...pendingProfile, theme };
               saveProfile(contact, complete);
               setProfile(complete);
-              if (!pathname.startsWith("/dashboard"))
-                router.push("/dashboard/bookings");
+              router.push("/dashboard/bookings");
             }}
           />
         </div>
@@ -50,7 +48,7 @@ function ProfileSetup({ contact }: { contact: string }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/60 p-4">
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-white/70 p-4">
       <div
         role="dialog"
         aria-modal="true"

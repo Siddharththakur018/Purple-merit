@@ -1,3 +1,12 @@
+# Creators.app demo
+
+[Open the demo](https://purple-merit-peach.vercel.app) and select **Sign In**.
+
+- For the returning-user flow, enter `demo@creators.app` and `Creator123!` to open Bookings directly.
+- For onboarding, use a fresh browser profile or an unused email such as `newuser123@gmail.com`. Create a test password, add a profile photo, and complete or skip website setup. Select **Set up bookings** to configure availability.
+
+Accounts, sessions and booking changes are mock data stored in this browser only. Use test credentials and a sample image.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

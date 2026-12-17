@@ -1,10 +1,14 @@
+import { markHoursStepDone } from "./bookings";
+
+const demoEmail = "demo@creators.app";
+
 // Browser-only demo data. Never use these records to authorize server requests.
 function emailKey(email: string) {
   return "creators:demo:email:" + email.trim().toLowerCase();
 }
 
 export function hasAccount(email: string) {
-  return localStorage.getItem(emailKey(email)) !== null;
+  return email.trim().toLowerCase() === demoEmail || localStorage.getItem(emailKey(email)) !== null;
 }
 
 async function derive(password: string, salt: string) {
@@ -28,6 +32,17 @@ export async function createAccount(email: string, password: string) {
 
 export async function login(email: string, password: string) {
   const record = localStorage.getItem(emailKey(email));
+  if (!record && email.trim().toLowerCase() === demoEmail) {
+    if (password !== "Creator123!") return false;
+    if (!getProfile(email)) {
+      saveProfile(email, {
+        firstName: "Aanya", lastName: "Kapoor", username: "aanya",
+        avatar: null, theme: { color: "purple", font: "Geist" },
+      });
+      markHoursStepDone(demoEmail);
+    }
+    return true;
+  }
   if (!record) return false;
   const { salt, hash } = JSON.parse(record);
   return await derive(password, salt) === hash;
@@ -84,7 +99,6 @@ const sessionKey = "creators:demo:session";
 const sessionChanged = "creators:session-changed";
 
 export function readSession() {
-  if (process.env.NODE_ENV !== "development") return null;
   try {
     const contact = localStorage.getItem(sessionKey);
     if (!contact) return null;

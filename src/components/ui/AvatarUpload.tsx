@@ -93,7 +93,6 @@ export default function AvatarUpload({ value, onChange, invalid }: {
     setSaving(true);
     try {
       const dataUrl = await getCroppedImage(pendingSrc, croppedAreaPixels);
-      if (Math.random() < 0.15) throw new Error("network");
       onChange(dataUrl);
       cancelCrop();
     } catch {

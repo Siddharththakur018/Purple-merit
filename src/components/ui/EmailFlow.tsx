@@ -1,7 +1,8 @@
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import FieldError from "./FieldError";
 import { useState } from "react";
-import { createAccount, login } from "@/lib/demo-accounts";
+import { createAccount, getProfile, login } from "@/lib/demo-accounts";
 
 type Step = "login" | "create" | "reset" | "inbox";
 
@@ -24,6 +25,7 @@ export default function EmailFlow({ email, initial, edit }: {
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
   const { signIn } = useAuth();
   const [resent, setResent] = useState(false);
   const creating = step === "create";
@@ -60,6 +62,7 @@ export default function EmailFlow({ email, initial, edit }: {
       if (success) {
         setPassword("");
         signIn(email);
+        if (getProfile(email)) router.push("/dashboard/bookings");
       } else {
         setError(creating ? "Account already exists. Go back and log in." : "Incorrect password. Try again or reset it.");
       }

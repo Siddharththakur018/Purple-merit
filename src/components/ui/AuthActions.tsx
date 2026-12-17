@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import FieldError from "./FieldError";
@@ -15,9 +16,10 @@ export default function AuthActions() {
   const contact = "email" in user ? user.email : user.phone;
   return (
     <div className="flex max-w-full items-center gap-3 font-sans text-sm text-zinc-900">
-      <span role="status" className="max-w-[45vw] truncate sm:max-w-48" title={contact}>
+      <span role="status" className="hidden truncate sm:block sm:max-w-48" title={contact}>
         <span className="sr-only">Signed in as </span>{contact}
       </span>
+      <Link href="/dashboard/bookings">Bookings</Link>
       <button type="button" onClick={logout}
         className="cursor-pointer rounded-lg bg-black px-4 py-3 text-white hover:bg-zinc-800">
         Log Out
@@ -54,13 +56,9 @@ function GuestActions() {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
         onClose={() => setActive(false)}
-        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[496px] overflow-y-auto rounded-[20px] border border-zinc-200 bg-white p-0 font-sans text-sm text-[#343344] shadow-lg backdrop:bg-white/80 backdrop:backdrop-blur-sm"
+        className="fixed top-1/2 left-1/2 m-0 h-fit -translate-x-1/2 -translate-y-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-[496px] overflow-y-auto rounded-[20px] border border-zinc-200 bg-white p-0 font-sans text-sm text-[#343344] shadow-lg backdrop:bg-white/70"
       >
         <div className="relative text-center">
-          <button type="button" aria-label="Close" onClick={() => dialog.current?.close()}
-            className="absolute top-2 right-2 size-9 cursor-pointer rounded-full text-xl text-zinc-500 hover:bg-zinc-100">
-            ×
-          </button>
           {active && <AuthForm />}
         </div>
       </dialog>
@@ -68,6 +66,7 @@ function GuestActions() {
   );
 }
 
+const emailError = "Please enter a valid email address.";
 const codeMismatch = "That code didn't match. Try again.";
 const primary = "h-[42px] w-full cursor-pointer rounded-lg bg-zinc-900 font-semibold text-white disabled:cursor-default disabled:bg-zinc-200 disabled:text-zinc-400";
 
@@ -99,11 +98,7 @@ function AuthForm() {
     setError("");
     try {
       if (!mobile) {
-        if (process.env.NODE_ENV !== "development") {
-          setError("Demo sign-in is disabled.");
-        } else {
-          setStep(hasAccount(contact) ? "login" : "create");
-        }
+        setStep(hasAccount(contact) ? "login" : "create");
         return;
       }
       const message = await checkTestContact(contact, verify ? code : undefined);
@@ -127,6 +122,7 @@ function AuthForm() {
   }
 
   const wrongCode = error === codeMismatch;
+  const invalidEmail = !mobile && error === emailError;
   const feedback = error && <p role="alert" className="text-sm text-red-700">{error}</p>;
 
   if (step === "login" || step === "create") {
@@ -186,11 +182,11 @@ function AuthForm() {
         <div aria-hidden="true" className="mx-auto mb-5 size-[62px] rounded-full bg-[repeating-conic-gradient(#eee_0_25%,#fafafa_0_50%)] bg-size-[8px_8px]" />
         <h2 id="auth-title" className="text-lg font-semibold">Welcome to Creators.app</h2>
         <p className="mt-1 text-zinc-600">Please sign in or sign up below.</p>
-        <form className="mt-6 grid gap-5" onSubmit={(event) => {
+        <form noValidate className="mt-6 grid gap-5" onSubmit={(event) => {
           event.preventDefault();
           if (!canContinue || pending) return;
-          if (!mobile && !/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(contact)) {
-            setError("Enter a valid email address.");
+          if (!mobile && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(contact)) {
+            setError(emailError);
             return;
           }
           submit(false);
@@ -210,9 +206,13 @@ function AuthForm() {
               {mobile ? "✉  Use Email" : "Use Mobile Number"}
             </button>
           </div>
-          <div className="flex h-12 items-center rounded-lg border border-zinc-200 px-3 text-base focus-within:ring-2 focus-within:ring-zinc-500 sm:text-sm">
+          <div className={`flex h-12 items-center rounded-lg border px-3 text-base sm:text-sm ${invalidEmail
+            ? "border-red-600"
+            : "border-zinc-200 focus-within:ring-2 focus-within:ring-zinc-500"}`}>
             {mobile && <span className={contact ? "mr-1" : "mr-1 text-zinc-500"}>+91</span>}
-            <input key={String(mobile)} id="auth-contact" type={mobile ? "tel" : "email"}
+            <input key={String(mobile)} id="auth-contact"
+              aria-invalid={invalidEmail} aria-describedby={invalidEmail ? "email-error" : undefined}
+              type={mobile ? "tel" : "email"}
               autoComplete={mobile ? "tel" : "email"} required readOnly={pending}
               inputMode={mobile ? "numeric" : "email"}
               value={contact} onChange={(event) => {
@@ -225,7 +225,9 @@ function AuthForm() {
               placeholder={mobile ? "00000 00000" : "you@email.com"}
               className="h-full min-w-0 flex-1 outline-none" />
           </div>
-          {feedback}
+          {invalidEmail ? (
+            <div className="-mt-4"><FieldError id="email-error" message={emailError} /></div>
+          ) : feedback}
           <button className={primary} disabled={!canContinue || pending}>
             {mobile ? "Send Code" : "Continue with Email"}
           </button>
