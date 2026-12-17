@@ -9,7 +9,7 @@ const Navbar = () => {
 
             </Link>
 
-            <div className='order-last flex w-full justify-between md:order-none md:w-auto md:gap-12 cursor-pointer bg-white'>
+            <div className='order-last flex w-full justify-between md:order-none md:w-auto md:gap-12 cursor-pointer'>
                 <Link href={'/'}>Nav 1</Link>
                 <Link href={'/'}>Nav 2</Link>
                 <Link href={'/'}>Nav 3</Link>
