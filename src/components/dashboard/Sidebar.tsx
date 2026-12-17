@@ -91,7 +91,7 @@ export default function Sidebar() {
   const username = profile?.username ?? "you";
 
   return (
-    <aside className="rail">
+    <aside className="flex shrink-0 flex-col border border-[#c2bfbc] bg-(--soft) p-4 text-[#353343] md:sticky md:top-0 md:h-dvh md:w-[clamp(222px,18.48vw,266px)] md:overflow-auto min-[768px]:px-3 md:py-6 min-[1301px]:px-5 [&_svg]:size-4 group-has-[[data-editing=true]]/dashboard:bg-white">
       <div className="flex items-center gap-2 font-bold">
         <span className="size-6 rounded-md bg-[#18171e]" />
         Creators.app
@@ -112,7 +112,10 @@ export default function Sidebar() {
         <div className="mt-6 mb-[14px] text-xs uppercase text-[#6d6c79]">
           Your website
         </div>
-        <Link href="/" className="rail-card">
+        <Link
+          href="/"
+          className="flex min-h-14 items-center gap-2.5 rounded-xl border border-(--line) bg-white px-[11px] py-2.5 text-[13px]"
+        >
           <AvatarBadge profile={profile} />
           <span className="truncate">creators.app/{username}</span>
           <ChevronRight className="ml-auto" />
@@ -138,6 +141,7 @@ export default function Sidebar() {
                 <Link
                   key={label}
                   href={href}
+                  className="flex h-11 items-center gap-2.5 rounded-lg px-2.5 aria-[current=page]:border aria-[current=page]:border-(--line) aria-[current=page]:bg-white group-has-[[data-editing=true]]/dashboard:aria-[current=page]:border-0 group-has-[[data-editing=true]]/dashboard:aria-[current=page]:bg-[#f0eeeb]"
                   onClick={() => setExpanded(false)}
                   aria-current={
                     href === "/dashboard"
@@ -152,13 +156,21 @@ export default function Sidebar() {
                   {content}
                 </Link>
               ) : (
-                <span key={label}>{content}</span>
+                <span
+                  key={label}
+                  className="flex h-11 items-center gap-2.5 rounded-lg px-2.5"
+                >
+                  {content}
+                </span>
               );
             })}
           </nav>
         ))}
         <div className="mt-auto pt-6">
-          <Link href="/" className="rail-card gap-3">
+          <Link
+            href="/"
+            className="flex min-h-14 items-center gap-3 rounded-xl border border-(--line) bg-white px-[11px] py-2.5 text-[13px]"
+          >
             <AvatarBadge profile={profile} />
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium">{name}</span>

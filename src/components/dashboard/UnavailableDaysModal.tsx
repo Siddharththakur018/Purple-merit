@@ -1,5 +1,6 @@
 "use client";
 
+import { action, largeButton, solid } from "@/components/dashboard/styles";
 import Modal from "./Modal";
 import {
   CalendarDays,
@@ -124,7 +125,7 @@ export default function UnavailableDaysModal({
         d.endDate >= toDateKey(rangeStart),
     );
   return (
-    <Modal wide label="Add unavailable days" close={onCancel}>
+    <Modal variant="calendar" label="Add unavailable days" close={onCancel}>
       <div>
         <div className="flex justify-between">
           <h2>Add unavailable days</h2>
@@ -246,11 +247,11 @@ export default function UnavailableDaysModal({
         </div>
       )}
       <div className="flex justify-end gap-2.5">
-        <button className="action" onClick={onCancel}>
+        <button className={action + largeButton} onClick={onCancel}>
           Cancel
         </button>
         <button
-          className="solid"
+          className={solid + largeButton}
           disabled={!rangeStart || !!overlaps}
           onClick={confirm}
         >

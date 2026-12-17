@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  action,
+  largeButton,
+  panel,
+  solid,
+  workspace,
+} from "@/components/dashboard/styles";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -168,15 +175,24 @@ function Media({ call }: { call: CallRequest }) {
     </span>
   );
 }
+const avatarPhotos: Record<string, string> = {
+  "req-priya": "bg-[url('/calls/req-priya.png')]",
+  "req-rohan": "bg-[url('/calls/req-rohan.png')]",
+  kabir: "bg-[url('/calls/kabir.png')]",
+  ananya: "bg-[url('/calls/ananya.png')]",
+};
+
 function Avatar({ call, photo }: { call: CallRequest; photo: boolean }) {
-  return photo &&
-    ["req-priya", "req-rohan", "kabir", "ananya"].includes(call.id) ? (
-    <span
-      className="initial bg-cover!"
-      style={{ backgroundImage: "url(/calls/" + call.id + ".png)" }}
-    />
-  ) : (
-    <b className="initial">{call.from[0]}</b>
+  const image = photo && avatarPhotos[call.id];
+  return (
+    <b
+      className={
+        "grid size-6 shrink-0 place-items-center rounded-full bg-(--soft) bg-cover text-[#353343] " +
+        (image || "")
+      }
+    >
+      {!image && call.from[0]}
+    </b>
   );
 }
 function ConfiguredBookings({ contact }: { contact: string }) {
@@ -187,7 +203,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
   useEffect(() => {
     if (!menu) return;
     function outside(e: MouseEvent) {
-      if (!(e.target as Element).closest(".call-options")) options("");
+      if (!(e.target as Element).closest("[data-call-options]")) options("");
     }
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") options("");
@@ -307,7 +323,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
   const openRequest = requests.find((r) => r.id === openId);
   const join = () => show("Call lobby");
   return (
-    <div className="workspace bookings">
+    <div className={workspace + " pt-8!"}>
       <header>
         <div>
           <h1>Bookings</h1>
@@ -317,14 +333,14 @@ function ConfiguredBookings({ contact }: { contact: string }) {
           </p>
         </div>
         <Link
-          className="action ml-auto"
+          className={action + largeButton + " ml-auto"}
           href="/dashboard/bookings/availability?tabs=1"
         >
           <CalendarDays size={15} />
           Manage availability &amp; Pricing
         </Link>
       </header>
-      <div className="stats">
+      <div className="mt-[31px] mr-[7px] mb-8 grid grid-cols-2 gap-2.5 border-b border-[#eee] pb-[23px] min-[1161px]:grid-cols-4 min-[1341px]:gap-6 [&>div]:rounded-[7px] [&>div]:border [&>div]:border-[#eee] [&>div]:p-[5px] min-[561px]:[&>div]:h-[134px] min-[561px]:[&>div]:p-2.5 max-[1341px]:[&>div>div]:text-[13px] max-[561px]:[&>div>div]:text-[11px]/[14px]">
         {["live streams", "video calls", "audio calls", "bookings"].map(
           (label) => (
             <div key={label}>
@@ -347,7 +363,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
           ),
         )}
       </div>
-      <div className="calls">
+      <div className="grid grid-cols-1 items-start gap-4 min-[1161px]:grid-cols-[minmax(0,1fr)_310px] min-[1341px]:grid-cols-[minmax(0,1fr)_340px] min-[1341px]:gap-6 max-[1161px]:[&>aside]:row-start-1">
         <section className="min-w-0">
           <div className="flex items-center">
             <button
@@ -357,7 +373,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
               Past calls <ChevronRight size={13} />
             </button>
           </div>
-          <div className="group-title">
+          <div className="mt-6 mb-3 flex flex-wrap items-center gap-2 text-[11px] font-[650] tracking-[0.05em] text-(--muted) uppercase [&_b]:grid [&_b]:w-[22px] [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-(--soft) [&_b]:text-(--ink)">
             Needs your response <b>{pending.length}</b>
             <span className="ml-auto text-xs font-normal tracking-normal text-(--light) normal-case">
               Unanswered requests expire after 48h, or 2h before the call
@@ -366,7 +382,8 @@ function ConfiguredBookings({ contact }: { contact: string }) {
           {pending.map((r, i) => (
             <article
               className={
-                "panel mb-3 " +
+                panel +
+                " mb-3 " +
                 (!declineTarget && openId === r.id ? "ring-2 ring-inset" : "")
               }
               key={r.id}
@@ -421,16 +438,16 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 >
                   View details <ChevronRight size={13} />
                 </button>
-                <button className="action" onClick={() => setDeclineTarget(r)}>
+                <button className={action} onClick={() => setDeclineTarget(r)}>
                   Decline
                 </button>
-                <button className="solid" onClick={() => accept(r.id)}>
+                <button className={solid} onClick={() => accept(r.id)}>
                   {undo && <Check size={14} />}Accept
                 </button>
               </div>
             </article>
           ))}
-          <div className="group-title">
+          <div className="mt-6 mb-3 flex flex-wrap items-center gap-2 text-[11px] font-[650] tracking-[0.05em] text-(--muted) uppercase [&_b]:grid [&_b]:w-[22px] [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-(--soft) [&_b]:text-(--ink)">
             Upcoming <b>{upcoming.length}</b>
           </div>
           <div className="rounded-[14px] border border-(--line)">
@@ -440,7 +457,10 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 date.toDateString() === new Date(now).toDateString();
               const ready = i === 0 && canJoin;
               return (
-                <div key={r.id} className="upcoming">
+                <div
+                  key={r.id}
+                  className="flex flex-wrap items-center gap-2 p-3 not-first:border-t not-first:border-(--line) min-[561px]:px-5 min-[561px]:py-4 min-[1341px]:gap-4"
+                >
                   <div
                     className={
                       "grid h-[54px] w-14 place-content-center rounded-[10px] text-center text-[10px] font-bold uppercase " +
@@ -494,8 +514,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                         )}
                       </span>
                       <button
-                        className="solid"
-                        style={live ? { background: "#d94949" } : undefined}
+                        className={solid + (live ? " bg-[#d94949]!" : "")}
                         onClick={join}
                       >
                         {r.medium === "Video" ? (
@@ -515,11 +534,14 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                       Starts {countdown}
                     </button>
                   ) : (
-                    <button className="action ml-auto" onClick={() => view(r)}>
+                    <button
+                      className={action + " ml-auto"}
+                      onClick={() => view(r)}
+                    >
                       Details
                     </button>
                   )}
-                  <div className="call-options relative">
+                  <div data-call-options className="relative">
                     <button
                       aria-expanded={menu === r.id}
                       aria-label={"Options for " + r.from}
@@ -564,7 +586,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
         <aside>
           {undo && (
             <div className="mb-4 grid grid-cols-2 gap-4 text-xs text-(--muted)">
-              <div className="panel">
+              <div className={panel}>
                 <div className="flex items-center gap-2">
                   <Bell size={14} />
                   Needs your response
@@ -575,7 +597,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 {pending.filter((r) => r.kind === "fan").length} from fans ·{" "}
                 {pending.filter((r) => r.kind === "brand").length} from brands
               </div>
-              <div className="panel">
+              <div className={panel}>
                 <div className="flex items-center gap-2">
                   <CalendarDays size={14} />
                   Upcoming this week
@@ -593,7 +615,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                     ", " +
                     time(new Date(next.scheduledAt))}
               </div>
-              <div className="panel col-span-2">
+              <div className={panel + " col-span-2"}>
                 <div className="flex items-center gap-2">
                   <Wallet size={14} />
                   Earned from calls ·{" "}
@@ -631,10 +653,8 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 </div>
               </div>
               <button
-                className="h-[33px] w-full rounded-[10px] bg-white font-bold text-(--ink) disabled:bg-white/10 disabled:text-[#c9c8d0]"
-                style={
-                  live ? { background: "#d94949", color: "white" } : undefined
-                }
+                className="h-[33px] w-full rounded-[10px] bg-white font-bold text-(--ink) disabled:bg-white/10 disabled:text-[#c9c8d0] data-[live=true]:bg-[#d94949] data-[live=true]:text-white"
+                data-live={live}
                 disabled={!canJoin}
                 onClick={join}
               >
@@ -682,7 +702,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                   "No past calls"
                 : "Zomato · Lenskart"}
           </p>
-          <button className="action" onClick={() => show("")}>
+          <button className={action + largeButton} onClick={() => show("")}>
             Close
           </button>
         </Modal>
@@ -694,11 +714,11 @@ function ConfiguredBookings({ contact }: { contact: string }) {
             {callDay(detail)} · {interval(detail)} · {money(detail)}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button className="action" onClick={() => view(null)}>
+            <button className={action + largeButton} onClick={() => view(null)}>
               Close
             </button>
             <button
-              className="action"
+              className={action + largeButton}
               onClick={() => {
                 update(
                   requests.map((r) =>
@@ -751,14 +771,13 @@ function ConfiguredBookings({ contact }: { contact: string }) {
           </p>
           <div className="flex flex-wrap justify-end gap-3">
             <button
-              className="action"
+              className={action + largeButton}
               onClick={() => setConfirmingCancelAll(false)}
             >
               Keep calls
             </button>
             <button
-              className="solid"
-              style={{ background: "#d94949" }}
+              className={solid + largeButton + " bg-[#d94949]!"}
               onClick={cancelAll}
             >
               Cancel all calls

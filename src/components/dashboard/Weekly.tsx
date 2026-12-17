@@ -1,3 +1,4 @@
+import { action, solid } from "@/components/dashboard/styles";
 import { useState, useEffect, useRef } from "react";
 import { Check, Plus, Shield, X, Trash2 } from "lucide-react";
 import {
@@ -9,6 +10,8 @@ import {
 import TimeField from "./TimeField";
 
 type Week = AvailabilitySettings["weekly"];
+const checkbox =
+  "grid appearance-none place-items-center rounded-[5px] border-[1.5px] border-[#dad6d1] checked:border-(--ink) checked:bg-(--ink) checked:text-white checked:before:h-[5px] checked:before:w-2.5 checked:before:-translate-y-px checked:before:-rotate-45 checked:before:border-b checked:before:border-l disabled:border-[#dad6d1] disabled:bg-(--soft) disabled:text-[#bbb]";
 const times = buildTimeOptions();
 function label({ start, end }: TimeRange) {
   return (
@@ -71,7 +74,12 @@ function CopyHours({
     };
   }, [close]);
   return (
-    <div ref={ref} className="copy-menu" role="dialog" aria-label="Copy hours">
+    <div
+      ref={ref}
+      className="absolute top-[42px] right-0 z-15 max-h-[88dvh] w-[min(280px,100%)] overflow-auto rounded-xl border border-(--line) bg-white p-3 shadow-[0_10px_24px_#0002] min-[481px]:p-4 min-[901px]:top-[calc(100%+26px)]"
+      role="dialog"
+      aria-label="Copy hours"
+    >
       <strong className="text-sm">Copy {day}’s hours to</strong>
       <p className="mt-2.5 mb-1.5 text-xs">
         {source.enabled ? source.ranges.map(label).join(", ") : "Unavailable"}
@@ -89,6 +97,7 @@ function CopyHours({
           className="flex h-9 items-center gap-2.5 font-medium has-disabled:text-(--light)"
         >
           <input
+            className={checkbox + " size-[18px]"}
             type="checkbox"
             checked={same.includes(d) || selected.includes(d)}
             disabled={same.includes(d)}
@@ -114,12 +123,12 @@ function CopyHours({
         Replaces the hours on the days you pick.
       </div>
       <div className="flex justify-end gap-2">
-        <button className="action" onClick={close}>
+        <button className={action} onClick={close}>
           Cancel
         </button>
         <button
           disabled={!selected.length}
-          className="solid"
+          className={solid}
           onClick={() => {
             const next = { ...week };
             for (const d of selected) next[d] = structuredClone(source);
@@ -149,7 +158,10 @@ export default function Weekly({
 }) {
   const [copy, setCopy] = useState("");
   return (
-    <section className={"panel week " + (editing || copy ? "editing" : "")}>
+    <section
+      data-editing={!!(editing || copy)}
+      className="min-w-0 rounded-[14px] border border-(--line) p-3 min-[481px]:p-[18px] min-[1341px]:p-6"
+    >
       <h2>Weekly hours</h2>
       <p className="mt-1.5 mb-[16px]">
         Set when you’re free. Fans and brands book from these hours — you
@@ -163,7 +175,10 @@ export default function Weekly({
         }
         const extra = suggestion(ranges);
         return (
-          <div key={day} className="day-row">
+          <div
+            key={day}
+            className="relative grid grid-cols-[1fr_auto] items-center gap-2.5 py-3 min-[901px]:grid-cols-[125px_minmax(0,1fr)_30px] min-[901px]:gap-0 min-[1341px]:grid-cols-[152px_minmax(0,1fr)_30px] [&+div]:border-t [&+div]:border-(--line)"
+          >
             <label
               className={
                 "flex items-center gap-4 text-sm " +
@@ -171,6 +186,7 @@ export default function Weekly({
               }
             >
               <input
+                className={checkbox + " size-[20px]"}
                 type="checkbox"
                 checked={enabled}
                 onChange={() => {
@@ -185,7 +201,7 @@ export default function Weekly({
               />
               {day}
             </label>
-            <div className="slots">
+            <div className="flex flex-wrap items-center gap-2 max-[901px]:col-span-full max-[901px]:row-start-2">
               {!enabled ? (
                 <span className="text-(--light)">Unavailable</span>
               ) : (
@@ -195,7 +211,7 @@ export default function Weekly({
                       return (
                         <button
                           key={i}
-                          className="chip"
+                          className="flex h-[33px] items-center justify-center rounded-lg border border-[#dad6d1] px-[7px] font-medium tracking-normal hover:bg-(--soft) max-[481px]:text-xs min-[1341px]:px-3"
                           onClick={() => edit({ day, index: i, original: r })}
                         >
                           {label(r)}
@@ -203,7 +219,10 @@ export default function Weekly({
                       );
                     const other = ranges.filter((_, j) => j !== i);
                     return (
-                      <div className="slot-edit" key={i}>
+                      <div
+                        className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-(--soft) px-1.5 py-1 [&>button]:flex [&>button]:size-7 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-lg [&>button]:border [&>button]:border-(--line)"
+                        key={i}
+                      >
                         {(["start", "end"] as const).map((field) => {
                           const used = new Set(
                             times.filter((t) => {
@@ -278,7 +297,7 @@ export default function Weekly({
                   })}
                   {editing?.day !== day && extra && (
                     <button
-                      className="add-hour"
+                      className="flex size-[30px] items-center justify-center rounded-lg border border-(--line) hover:bg-(--soft) [&_svg]:stroke-[2.5]!"
                       aria-label={"Add hours " + day}
                       onClick={() => {
                         change([...ranges, extra]);
@@ -294,7 +313,8 @@ export default function Weekly({
             <button
               aria-label={"Copy " + day}
               className={
-                "copy " + (copy === day ? "font-bold" : "text-(--light)")
+                "text-xs max-[901px]:col-start-2 max-[901px]:row-start-1 " +
+                (copy === day ? "font-bold" : "text-(--light)")
               }
               onClick={() => {
                 edit(null);

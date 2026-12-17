@@ -32,7 +32,7 @@ export default function TimeField({
 
   return (
     <div
-      className="relative"
+      className="relative [&+div]:ml-3.5 [&+div]:before:absolute [&+div]:before:top-2 [&+div]:before:-left-[15px] [&+div]:before:content-['–']"
       ref={ref}
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
@@ -41,15 +41,16 @@ export default function TimeField({
       <button
         aria-label={field + " time"}
         aria-expanded={open}
-        className="time"
+        className="flex h-[34px] w-[92px] items-center justify-center gap-1.5 rounded-lg border border-(--line) bg-white font-medium aria-expanded:border-[1.5px] aria-expanded:border-(--ink) max-[481px]:w-20 max-[481px]:text-xs"
         onClick={() => setOpen(!open)}
       >
         {value}
         <ChevronDown size={13} />
       </button>
       {open && (
-        <div className="times">
+        <div className="absolute top-[calc(100%+8px)] left-0 z-15 w-[190px] rounded-xl border border-(--line) bg-white p-1.5 shadow-[0_10px_24px_#0002] max-[481px]:[div+div>&]:-left-[65px]">
           <div
+            className="max-h-[198px] overflow-auto [scrollbar-width:none]"
             ref={(el) => {
               if (el)
                 el.scrollTop =
@@ -58,6 +59,7 @@ export default function TimeField({
           >
             {TIME_OPTIONS.map((t) => (
               <button
+                className="flex h-[33px] w-full items-center justify-between rounded-lg px-2.5 disabled:text-[#c2bfca] aria-pressed:bg-(--soft) aria-pressed:font-[650] enabled:hover:bg-(--soft) enabled:hover:font-[650]"
                 key={t}
                 disabled={usedTimes.has(t)}
                 aria-pressed={t === value}

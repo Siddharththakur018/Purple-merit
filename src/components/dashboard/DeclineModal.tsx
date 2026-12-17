@@ -1,3 +1,4 @@
+import { action, largeButton, solid } from "@/components/dashboard/styles";
 import { useState } from "react";
 import { X, Wallet } from "lucide-react";
 import { type CallRequest, callDay, time, money } from "@/lib/bookings";
@@ -24,8 +25,8 @@ export default function DeclineModal({
     [send, toggle] = useState(true);
   const name = r.from.split(" ")[0];
   return (
-    <Modal label="Decline request" close={onCancel}>
-      <div className="decline-form grid gap-[18px]">
+    <Modal variant="decline" label="Decline request" close={onCancel}>
+      <div className="grid gap-[18px]">
         <div className="flex items-center justify-between">
           <div>
             <h2>Decline {name}’s request?</h2>
@@ -97,12 +98,11 @@ export default function DeclineModal({
           automatically. The slot opens up for others.
         </div>
         <div className="flex justify-end gap-2.5">
-          <button className="action" onClick={onCancel}>
+          <button className={action + largeButton} onClick={onCancel}>
             Cancel
           </button>
           <button
-            className="solid"
-            style={{ background: "#d94949" }}
+            className={solid + largeButton + " bg-[#d94949]!"}
             onClick={() => onConfirm(reason, note, send)}
           >
             Decline request

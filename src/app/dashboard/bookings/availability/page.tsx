@@ -1,4 +1,12 @@
 "use client";
+import {
+  action,
+  largeButton,
+  panel,
+  picker,
+  solid,
+  workspace,
+} from "@/components/dashboard/styles";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -43,7 +51,14 @@ function Picker({
   zone?: boolean;
 }) {
   return (
-    <span className="picker">
+    <span
+      className={
+        picker +
+        (zone
+          ? ""
+          : " h-[31px]! gap-1.5! border-0! bg-(--soft) px-2.5! text-(--ink)!")
+      }
+    >
       {zone && <Globe size={14} />}
       {value}
       <ChevronDown size={13} />
@@ -143,7 +158,7 @@ function Editor({ contact }: { contact: string }) {
     }
   }
   return (
-    <div className="workspace">
+    <div className={workspace}>
       <button
         className="mb-6 flex items-center gap-2 font-medium text-(--muted)"
         onClick={() => navigate("/dashboard/bookings")}
@@ -170,7 +185,7 @@ function Editor({ contact }: { contact: string }) {
               change={(timezone) => set({ ...settings, timezone })}
             />
             <button
-              className="solid"
+              className={solid + largeButton}
               disabled={!dirty || saving}
               aria-busy={saving}
               onClick={save}
@@ -205,21 +220,24 @@ function Editor({ contact }: { contact: string }) {
         </div>
       )}
       {pricing ? (
-        <section className="panel">
+        <section className={panel}>
           <h2>Pricing</h2>
           <p className="mt-4">Video · 30 min · ₹1,500</p>
           <p className="mt-3">Voice · 15 min · ₹800</p>
         </section>
       ) : (
-        <div className="av-grid" inert={saving}>
+        <div
+          className="grid grid-cols-1 items-start gap-4 min-[1161px]:grid-cols-[minmax(0,1fr)_320px] min-[1341px]:grid-cols-[minmax(0,1fr)_360px] min-[1341px]:gap-6"
+          inert={saving}
+        >
           <Weekly
             week={settings.weekly}
             update={(weekly) => set({ ...settings, weekly })}
             editing={editing}
             edit={edit}
           />
-          <div className="tools">
-            <section className="panel">
+          <div className="grid gap-4 max-[1161px]:grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] [&>section]:grid [&>section]:gap-3.5 [&>section:first-child]:gap-3 [&_p]:text-xs">
+            <section className={panel}>
               <h3>Unavailable days</h3>
               <p>
                 No one can book you on these days. If your AI agent is on, it
@@ -262,11 +280,16 @@ function Editor({ contact }: { contact: string }) {
                   </div>
                 );
               })}
-              <button className="action" onClick={() => show(true)}>
+              <button className={action} onClick={() => show(true)}>
                 Add unavailable days
               </button>
             </section>
-            <section className="panel rules">
+            <section
+              className={
+                panel +
+                " [&_label]:flex [&_label]:items-center [&_label]:justify-between [&_label]:gap-1 [&_label]:font-medium [&_label]:text-[#353343]"
+              }
+            >
               <h3>Booking rules</h3>
               <p>Recommended settings — most creators keep these.</p>
               {rules.map(([key, label, options, unit]) => (
@@ -302,7 +325,7 @@ function Editor({ contact }: { contact: string }) {
               </button>
             </section>
             {!tabbed && (
-              <section className="panel">
+              <section className={panel}>
                 <h3>Barter collaborations</h3>
                 <p>
                   Whether brands can offer you a product-exchange deal instead
@@ -325,7 +348,7 @@ function Editor({ contact }: { contact: string }) {
           {link}
         </div>
         <button
-          className="action rounded-full!"
+          className={action + " rounded-full!"}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText("https://" + link);
@@ -339,7 +362,7 @@ function Editor({ contact }: { contact: string }) {
           {copied ? "Copied" : "Copy"}
         </button>
         <a
-          className="solid rounded-full!"
+          className={solid + " rounded-full!"}
           href={"https://" + link}
           target="_blank"
           rel="noopener noreferrer"
@@ -377,7 +400,7 @@ function Editor({ contact }: { contact: string }) {
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <button
-              className="action"
+              className={action + largeButton}
               onClick={() => {
                 set(saved);
                 go(leave);
@@ -385,7 +408,7 @@ function Editor({ contact }: { contact: string }) {
             >
               Discard
             </button>
-            <button className="solid" onClick={save}>
+            <button className={solid + largeButton} onClick={save}>
               {switching ? "Save availability" : "Save and leave"}
             </button>
           </div>

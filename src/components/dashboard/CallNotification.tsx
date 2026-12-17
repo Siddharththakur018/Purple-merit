@@ -1,4 +1,10 @@
 "use client";
+import {
+  action,
+  largeButton,
+  solid,
+  workspace,
+} from "@/components/dashboard/styles";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Video, Phone, X } from "lucide-react";
@@ -57,13 +63,13 @@ export default function CallNotification() {
   }, [contact]);
   if (lobby)
     return (
-      <div className="workspace fixed">
+      <div className={workspace + " fixed"}>
         <Modal label="Call lobby" close={() => open(null)}>
           <h2>Call lobby</h2>
           <p className="my-5">
             Demo lobby · {lobby.from} · Live calls are not connected.
           </p>
-          <button className="action" onClick={() => open(null)}>
+          <button className={action + largeButton} onClick={() => open(null)}>
             Close
           </button>
         </Modal>
@@ -111,7 +117,7 @@ export default function CallNotification() {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 max-[375px]:grid-cols-1">
         <button
-          className="action px-1!"
+          className={action + " px-1!"}
           onClick={() => {
             if (live) return dismiss();
             localStorage.setItem(contact + key, String(Date.now() + 300000));
@@ -121,8 +127,7 @@ export default function CallNotification() {
           {live ? "Dismiss" : "Remind me in 5 min"}
         </button>
         <button
-          className="solid"
-          style={live ? { background: "#d94949" } : undefined}
+          className={solid + (live ? " bg-[#d94949]!" : "")}
           onClick={() => {
             dismiss();
             open(call);

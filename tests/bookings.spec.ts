@@ -136,7 +136,7 @@ test("request panel, decline, undo and more menu", async ({ page: p }) => {
   await p.getByText("View details").first().click();
   const d = p.getByRole("dialog");
   await expect(d).toContainText("₹1,500 paid");
-  await expect(p.locator(".stats")).toBeVisible();
+  await expect(p.getByText("Total live streams")).toBeVisible();
   await expect(p.getByText("Brands", { exact: true })).toHaveCount(0);
   await p.screenshot({ path: "test-results/panel.png" });
   await d.getByText("Decline", { exact: true }).click();

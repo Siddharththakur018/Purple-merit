@@ -1,3 +1,4 @@
+import { action, largeButton, solid } from "@/components/dashboard/styles";
 import { type CallRequest, callDay, interval, money } from "@/lib/bookings";
 import { CalendarDays, Phone, Video, Wallet, X, Clock } from "lucide-react";
 import Modal from "./Modal";
@@ -20,8 +21,8 @@ export default function RequestPanel({
     .formatToParts(new Date(r.scheduledAt))
     .find((p) => p.type === "timeZoneName")?.value;
   return (
-    <Modal label={r.from} close={onClose}>
-      <div className="request-sheet flex h-full flex-col gap-5">
+    <Modal variant="request" label={r.from} close={onClose}>
+      <div className="flex h-full flex-col gap-5">
         <div className="flex gap-3.5 border-b border-(--line) pb-5">
           <b className="grid size-[52px] shrink-0 place-items-center rounded-full bg-(--soft) text-xl">
             {r.from[0]}
@@ -98,13 +99,14 @@ export default function RequestPanel({
         )}
         <div className="mt-auto flex justify-end gap-2.5 border-t border-(--line) pt-4">
           <button
-            className="action"
-            style={{ color: "#db4949", borderColor: "#db4949" }}
+            className={
+              action + largeButton + " text-[#db4949] border-[#db4949]!"
+            }
             onClick={onDecline}
           >
             Decline
           </button>
-          <button className="solid" onClick={onAccept}>
+          <button className={solid + largeButton} onClick={onAccept}>
             Accept
           </button>
         </div>
