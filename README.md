@@ -2,8 +2,8 @@
 
 [Open the demo](https://purple-merit-peach.vercel.app) and select **Sign In**.
 
-- For the returning-user flow, enter `demo@creators.app` and `Creator123!` to open Bookings directly.
-- For onboarding, use a fresh browser profile or an unused email such as `newuser123@gmail.com`. Create a test password, add a profile photo, and complete or skip website setup. Select **Set up bookings** to configure availability.
+- For the returning-user flow, enter `demo@creators.app` and `Creator123!` to open Bookings directly in any browser. Try an incorrect password first to see the error.
+- For onboarding, use a fresh browser profile or an unused email such as `newuser123@gmail.com`. Create a test password and fill in your name and username. **A profile photo is required.** Choose a PNG or JPG under 5 MB and select **Save Photo** to enable **Continue**. Complete or skip website setup. Select **Set up bookings** to configure availability.
 
 Accounts, sessions and booking changes are mock data stored in this browser only. Use test credentials and a sample image.
 

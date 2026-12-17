@@ -23,7 +23,11 @@ test("inline validation and returning account", async ({ page }) => {
   expect(await dialog.evaluate(el => getComputedStyle(el, "::backdrop").backdropFilter)).toBe("none");
   await input.fill("demo@creators.app");
   await click(page, "Continue with Email");
-  await page.getByPlaceholder("Enter your password").fill("Creator123!");
+  const password = page.getByPlaceholder("Enter your password");
+  await password.fill("wrong-password");
+  await click(page, "Log In");
+  await expect(page.getByText(/Incorrect password/)).toBeVisible();
+  await password.fill("Creator123!");
   await click(page, "Log In");
   await expect(page).toHaveURL(base + "/dashboard/bookings");
   await expect(page.getByText(/Manage availability/).first()).toBeVisible();
@@ -40,6 +44,10 @@ test("new account reaches availability via onboarding", async ({ page }) => {
   await click(page, "Create Account");
   await page.getByPlaceholder("First name").fill("Test");
   await page.getByPlaceholder("Last name").fill("Reviewer");
+  const username = page.getByPlaceholder("Choose a username");
+  await expect(username).toHaveValue("");
+  await username.pressSequentially("testuser123");
+  await expect(username).toHaveValue("testuser123");
   await page.setInputFiles('input[type=file]', "public/calls/req-priya.png");
   await click(page, "Save Photo");
   await click(page, "Continue");

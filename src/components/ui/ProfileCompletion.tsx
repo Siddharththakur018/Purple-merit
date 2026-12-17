@@ -18,7 +18,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
-  const [usernameTouched, setUsernameTouched] = useState(false);
+
   const [avatar, setAvatar] = useState<string | null>(null);
 
   const taken = username.trim() !== "" && isUsernameTaken(username, contact);
@@ -59,10 +59,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               required
               value={firstName}
               placeholder="First name"
-              onChange={(event) => {
-                setFirstName(event.target.value);
-                if (!usernameTouched) setUsername(slugify(event.target.value));
-              }}
+              onChange={(event) => setFirstName(event.target.value)}
               className="h-11 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
             />
           </label>
@@ -87,10 +84,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               placeholder="Choose a username"
               aria-invalid={taken}
               aria-describedby={taken ? "username-error" : undefined}
-              onChange={(event) => {
-                setUsernameTouched(true);
-                setUsername(slugify(event.target.value));
-              }}
+              onChange={(event) => setUsername(slugify(event.target.value))}
               className={`h-11 rounded-lg border px-3 text-sm font-normal outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
             />
           </label>
