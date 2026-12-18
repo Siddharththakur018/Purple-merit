@@ -154,6 +154,7 @@ test("request panel, decline, undo and more menu", async ({ page: p }) => {
   await d.getByRole("checkbox").uncheck();
   await d.getByText("Decline request", { exact: true }).click();
   await expect(p.getByRole("status")).toContainText("Priya is refunded ₹1,500");
+  await expect(p.getByText("+18% vs September")).toBeVisible();
   await p.screenshot({ path: "test-results/refund.png" });
   await p.getByText("Undo").click();
   await expect(p.getByText("Priya Sharma")).toBeVisible();
@@ -251,6 +252,11 @@ test("live notification placement, timeout and fan photos", async ({
     .getByRole("status")
     .filter({ hasText: "Kabir is waiting" });
   await expect(popup).toBeVisible();
+  await expect(
+    page.getByText(
+      "1 other request for this time · the first one you accept gets the slot",
+    ),
+  ).toBeVisible();
   const manage = page.getByRole("link", { name: /Manage availability/ });
   for (const width of [1440, 1200, 900, 360]) {
     await page.setViewportSize({ width, height: 900 });

@@ -403,7 +403,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 <CalendarDays size={13} />
                 {callDay(r)} · {interval(r)}
               </div>
-              {r.id === "req-priya" && !canJoin && (
+              {r.id === "req-priya" && (
                 <div className="-mt-1 mb-3.5 flex w-fit items-center gap-1.5 rounded-md bg-(--soft) px-2 py-0.5 text-[11px] font-medium">
                   <Clock size={11} />1 other request for this time · the first
                   one you accept gets the slot
@@ -608,7 +608,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 <strong className="my-3 block text-2xl text-(--ink)">
                   ₹24,300
                 </strong>
-                +18% vs last month
+                +18% vs September
               </div>
             </div>
           )}
