@@ -82,7 +82,7 @@ export default function WebsiteSetup({ profile, onDone }: {
                     <span aria-hidden="true" className="text-(--accent)">✓</span>
                   </p>
                   <p className="mt-1.5 text-[11px] leading-snug text-zinc-500">
-                    Sharing behind-the-scenes, drops, and more for my community. New posts every week.{" "}
+                    Yoga teacher &amp; wellness coach · slow living advocate. Sharing what&apos;s helping me build a life that feels good, one mindful step at a time{" "}
                     <span className="font-medium text-(--accent)">see more</span>
                   </p>
                   <div className="mt-2.5 flex gap-1.5">
@@ -96,11 +96,11 @@ export default function WebsiteSetup({ profile, onDone }: {
                 </div>
                 <div className="border-t border-zinc-100 px-3 py-2.5">
                   <p className="text-[10px] font-semibold text-zinc-500">Highlights</p>
-                  <div className="mt-1.5 flex gap-2">
-                    {["Yoga", "Recipes", "Studio", "Q&A"].map((label) => (
+                  <div className="mt-1.5 grid grid-cols-5">
+                    {["Yoga", "Recipes", "Studio", "Q&A", "Travel"].map((label) => (
                       <div key={label} className="grid place-items-center gap-1">
                         <span aria-hidden="true" className="size-7 rounded-full bg-zinc-100" />
-                        <span className="w-9 truncate text-center text-[8px] text-zinc-500">{label}</span>
+                        <span className="w-full text-center text-[8px] text-zinc-500">{label}</span>
                       </div>
                     ))}
                   </div>
@@ -115,7 +115,8 @@ export default function WebsiteSetup({ profile, onDone }: {
                   <span className="rounded-full border border-zinc-200 px-2.5 py-1 text-zinc-600">Public</span>
                 </div>
 
-                <p className="mt-3 text-[10px] font-medium text-zinc-400">📌 Pinned · 1h ago</p>
+                <p className="mt-3 text-[10px] text-zinc-500">Recent</p>
+                <p className="mt-1 text-[10px] font-medium text-zinc-400">📌 Pinned · 1h ago</p>
                 <div className="mt-1.5 grid grid-cols-[1.3fr_1fr] gap-1">
                   <div aria-hidden="true" className="aspect-[4/3] rounded bg-zinc-100" />
                   <div className="grid grid-rows-2 gap-1">
@@ -132,7 +133,8 @@ export default function WebsiteSetup({ profile, onDone }: {
                   <span className="font-medium text-(--accent)">see more</span>
                 </p>
 
-                <div className="mt-3 grid grid-cols-2 gap-1">
+                <p className="mt-3 text-[10px] text-zinc-400">5h ago</p>
+                <div className="mt-1.5 grid grid-cols-2 gap-1">
                   <div aria-hidden="true" className="aspect-square rounded bg-zinc-100" />
                   <div className="grid grid-rows-2 gap-1">
                     <div aria-hidden="true" className="rounded bg-zinc-100" />

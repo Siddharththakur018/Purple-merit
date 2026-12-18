@@ -45,10 +45,34 @@ test("inline validation and returning account", async ({ page }) => {
   await password.fill("wrong-password");
   await click(page, "Log In");
   await expect(page.getByText(/Incorrect password/)).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 15, 48));
   await password.fill("Creator123!");
   await click(page, "Log In");
   await expect(page).toHaveURL(base + "/dashboard/bookings");
   await expect(page.getByText(/Manage availability/).first()).toBeVisible();
+  await expect(page.getByText("Starts in 12 min")).toBeVisible();
+  await expect(page.getByText("Opens at 3:50 PM")).toBeDisabled();
+  await page.goto(base);
+  await click(page, "Log Out");
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 15, 49));
+  await click(page, "Sign In");
+  await input.fill("demo@creators.app");
+  await click(page, "Continue with Email");
+  await password.fill("Creator123!");
+  await click(page, "Log In");
+  await expect(page.getByText("Starts in 11 min")).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 15, 50));
+  await expect(
+    page.getByText("Starts in 10 min", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Join call")).toBeEnabled();
+  await expect(
+    page.getByText("STARTS IN 10 MIN", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Close notification").click();
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 16, 0));
+  await expect(page.getByText("Just started")).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 18, 16, 2));
   await expect(page.getByText("Started 2 min ago")).toBeVisible();
   await expect(page.getByRole("button", { name: "Join now" })).toHaveCount(3);
   await click(page, "Dismiss");
@@ -101,6 +125,21 @@ test("new account reaches availability via onboarding", async ({ page }) => {
     .locator("../..");
   await expect(preview).toHaveCSS("width", "796px");
   expect((await preview.boundingBox())!.x).toBe(52);
+  for (const label of [
+    "Recent",
+    "5h ago",
+    "18h ago",
+    "Yoga",
+    "Recipes",
+    "Studio",
+    "Q&A",
+    "Travel",
+  ]) {
+    await expect(preview.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(preview).toContainText(
+    "Yoga teacher & wellness coach · slow living advocate. Sharing what's helping me build a life that feels good, one mindful step at a time",
+  );
   await click(page, "Orange");
   await expect(
     page.getByRole("button", { name: "Complete Building the Website" }),
