@@ -21,6 +21,11 @@ test("inline validation and returning account", async ({ page }) => {
   await expect(input).toHaveAttribute("aria-invalid", "true");
   const dialog = page.getByRole("dialog");
   const box = await dialog.boundingBox();
+  expect(box!.width).toBe(560);
+  await expect(input.locator("..")).toHaveCSS("height", "56px");
+  await expect(
+    page.getByRole("button", { name: "Continue with Email" }),
+  ).toHaveCSS("height", "48px");
   expect(Math.abs(box!.y + box!.height / 2 - 450)).toBeLessThan(2);
   expect(
     await dialog.evaluate(
@@ -30,6 +35,13 @@ test("inline validation and returning account", async ({ page }) => {
   await input.fill("demo@creators.app");
   await click(page, "Continue with Email");
   const password = page.getByPlaceholder("Enter your password");
+  await expect
+    .poll(() =>
+      dialog.evaluate(
+        (el) => getComputedStyle(el, "::backdrop").backdropFilter,
+      ),
+    )
+    .toBe("blur(4px)");
   await password.fill("wrong-password");
   await click(page, "Log In");
   await expect(page.getByText(/Incorrect password/)).toBeVisible();
@@ -37,12 +49,19 @@ test("inline validation and returning account", async ({ page }) => {
   await click(page, "Log In");
   await expect(page).toHaveURL(base + "/dashboard/bookings");
   await expect(page.getByText(/Manage availability/).first()).toBeVisible();
+  await expect(page.getByText("Started 2 min ago")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Join now" })).toHaveCount(3);
+  await click(page, "Dismiss");
+  await expect(page.getByRole("button", { name: "Join now" })).toHaveCount(2);
+  await page.getByRole("button", { name: "Join now" }).first().click();
+  await expect(page.getByText("Joining call…")).toBeVisible();
   await page.goto(base + "/dashboard");
   await page.reload();
   await expect(
     page.getByText(/Good (morning|afternoon|evening)/i),
   ).toBeVisible();
   await expect(page).toHaveURL(base + "/dashboard");
+  await expect(page.getByText(/Kabir is waiting —/)).toHaveCount(0);
 });
 
 test("new account reaches availability via onboarding", async ({ page }) => {
@@ -59,6 +78,13 @@ test("new account reaches availability via onboarding", async ({ page }) => {
   await page.setInputFiles("input[type=file]", "public/calls/req-priya.png");
   await click(page, "Save Photo");
   await click(page, "Continue");
+  for (const color of ["Purple", "Charcoal", "Orange", "Red"]) {
+    await expect(page.getByText(color, { exact: true })).toBeVisible();
+  }
+  await click(page, "Orange");
+  await expect(
+    page.getByRole("button", { name: "Complete Building the Website" }),
+  ).toHaveCSS("background-color", "rgb(240, 112, 45)");
   await click(page, "Skip to Dashboard");
   await expect(page).toHaveURL(base + "/dashboard/bookings");
   await page.getByRole("link", { name: "Set up bookings" }).click();
@@ -72,6 +98,13 @@ test("mobile mock rejects an incorrect code and accepts a retry", async ({
   await page.getByLabel("Mobile number", { exact: true }).fill("9876543210");
   await click(page, "Send Code");
   const code = page.getByLabel("Six-digit verification code");
+  await expect(
+    page.getByText("We sent a 6-digit code to +91 98765 43210."),
+  ).toBeVisible();
+  const boxes = code.locator("../span");
+  await expect(boxes).toHaveCount(6);
+  await expect(boxes.first()).toHaveCSS("width", "56px");
+  await expect(boxes.first()).toHaveCSS("height", "56px");
   await code.fill("654321");
   await click(page, "Verify");
   await expect(page.getByText("Incorrect code", { exact: true })).toBeVisible();
@@ -90,13 +123,17 @@ test("mobile mock rejects an incorrect code and accepts a retry", async ({
 test("mobile profile fits the card and allows logout before completion", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 620, height: 800 });
+  await expect(page.getByRole("dialog")).toHaveCSS("width", "588px");
   await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.getByRole("dialog")).toHaveCSS("width", "288px");
   await click(page, "Use Mobile Number");
   await page.getByLabel("Mobile number", { exact: true }).fill("9999999999");
   await click(page, "Send Code");
   await page.getByLabel("Six-digit verification code").fill("123456");
   await click(page, "Verify");
   const card = page.getByRole("dialog", { name: "Complete your profile" });
+  await expect(card).toHaveCSS("width", "288px");
   await card.getByPlaceholder("First name").fill("Mobile");
   await card.getByPlaceholder("Last name").fill("Reviewer");
   expect(
@@ -118,7 +155,7 @@ test("reset confirmation and resend identify the simulated email", async ({
   await click(page, "Forgot password?");
   await click(page, "Send Reset Link");
   await expect(
-    page.getByText("We've sent a reset link to demo@creators.app."),
+    page.getByText("We've sent a password reset link to demo@creators.app."),
   ).toBeVisible();
   await expect(page.getByText(/Email delivery is simulated/)).toBeVisible();
   await click(page, "Resend link");

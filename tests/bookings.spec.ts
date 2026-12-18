@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 1440, height: 1024 }, channel: "chrome" });
 const base = process.env.TEST_URL || "http://localhost:3000";
 test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 9, 5, 13, 45));
+  await page.clock.setFixedTime(new Date(2026, 9, 5, 16, 2));
   await page.addInitScript(() => {
     const key = "creators:demo:",
       id = "karinadang.design@gmail.com";
@@ -18,6 +18,12 @@ test.beforeEach(async ({ page }) => {
     );
     localStorage.setItem(key + "bookings-step1:" + id, "done");
   });
+  // Seed a 4 PM call, then exercise the earlier states on the same day.
+  await page.goto(base + "/dashboard");
+  await expect(
+    page.getByText("Kabir is waiting — your call has started"),
+  ).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 9, 5, 13, 45));
 });
 test("hours, matching days and persistence", async ({ page: p }) => {
   const click = (name: string) =>
@@ -53,6 +59,7 @@ test("join and manage", async ({ page: p }) => {
   await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 52));
   await expect(p.getByText("Join call")).toBeEnabled();
   await p.screenshot({ path: "test-results/bookings.png", fullPage: true });
+  await p.getByText("Remind me later").click();
   await p.getByText("Join call").click();
   await expect(p.getByText("Call lobby")).toBeVisible();
   await p.keyboard.press("Escape");
@@ -169,12 +176,14 @@ test("reminders and live call", async ({ page: p }) => {
   await expect(p.getByText("Starts in 2h 15m")).toBeVisible();
   await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 50));
   await p.goto(base + "/dashboard");
-  await expect(p.getByText("STARTS IN 10 MIN")).toBeVisible();
+  await expect(
+    p.getByText("Your call with Kabir is starting in 10 min"),
+  ).toBeVisible();
   await p.screenshot({ path: "test-results/reminder.png" });
-  await p.getByText("Remind me in 5 min").click();
-  await expect(p.getByText("Open lobby")).toHaveCount(0);
+  await p.getByText("Remind me later").click();
+  await expect(p.getByText("Open details")).toHaveCount(0);
   await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 55));
-  await p.getByText("Open lobby").click({ timeout: 5000 });
+  await p.getByText("Open details").click({ timeout: 5000 });
   await p.keyboard.press("Escape");
   await p.clock.setFixedTime(new Date(2026, 9, 5, 16, 2));
   await expect(p.getByText("Join now")).toBeVisible();
@@ -192,14 +201,12 @@ test("account card opens actions in place and supports logout", async ({
   await page.goto(base + "/dashboard/bookings");
   const account = page.getByRole("button", { name: /Karina Dang/ });
   await account.click();
-  await expect(
-    page.getByRole("link", { name: "Visit homepage" }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "View website" })).toBeVisible();
   await expect(page).toHaveURL(base + "/dashboard/bookings");
   await account.press("Escape");
   await expect(account).toHaveAttribute("aria-expanded", "false");
   await account.click();
-  await page.getByRole("button", { name: "Log Out" }).click();
+  await page.getByRole("button", { name: "Log out" }).click();
   await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 });
 
@@ -223,7 +230,8 @@ test("earlier unavailable days appear first and the booking bar clears content",
       .getByText("Your booking page")
       .locator("../..")
       .boundingBox();
-    for (const label of ["Barter collaborations", "Weekly hours"]) {
+    await expect(page.getByText("Barter collaborations")).toHaveCount(0);
+    for (const label of ["Booking rules", "Weekly hours"]) {
       const section = await page
         .getByRole("heading", { name: label })
         .locator("..")
