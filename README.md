@@ -1,54 +1,73 @@
-# Creators.app demo
+# Creators.app: Login and Bookings
 
-[Open the demo](https://purple-merit-peach.vercel.app) and select **Sign In**.
+Frontend assignment for PurpleMerit. It builds the creator login flow and the Bookings dashboard from the provided Figma design.
+
+**Live demo:** <https://purple-merit-peach.vercel.app>
 
 ## Demo access
 
-- **Email** `demo@creators.app`
-- **Password** `Creator123!`
-- **OTP** `123456` (any phone number)
-- Profile photo is required during signup — any image works. Use a PNG or JPG under 5 MB.
+| Field    | Value                                  |
+| -------- | -------------------------------------- |
+| Email    | `demo@creators.app`                    |
+| Password | `Creator123!`                          |
+| OTP      | `123456` (works with any phone number) |
 
-Kabir’s demo call starts 12 minutes after first login. The lobby opens after two minutes. The schedule persists in this browser across logins. Use an unused email such as `newuser123@gmail.com` to create an account. Select **Save Photo** after cropping to enable **Continue**. Complete or skip website setup, then select **Set up bookings**.
+Open the live demo, click **Sign In**, and log in with the details above. You land on the Bookings dashboard.
 
-Mobile login accepts any test number. Other six-digit codes show **That code didn't match. Try again.** SMS messages, reset emails and calls are simulated.
+## What to try
 
-Accounts, sessions and booking changes are mock data stored in this browser only. Use test credentials and a sample image.
+### Login and signup
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+- Sign in with email and password, or switch to **Use Mobile Number** and verify with the OTP.
+- Enter a wrong OTP to see the error state ("That code didn't match. Try again.").
+- Use **Forgot password?** to see the reset link and "Check your inbox" screens.
+- **To create a new account**, use any unused email (for example `newuser123@gmail.com`) and a password with 8+ characters including a letter, a number and a symbol.
+- **Complete your profile**: upload any PNG or JPG under 5 MB, crop it, click **Save Photo**, then **Continue**. Try the username `aanya` to see the "already taken" state with suggestions.
+- On **Here's your website**, preview the site, change the colour and font, then continue or skip to the dashboard.
 
-## Getting Started
+### Bookings dashboard
 
-First, run the development server:
+- Accept or decline fan requests. Declining opens a modal with reasons and a message, then shows a toast with **Undo**.
+- **View details** opens the request side panel.
+- **Manage availability & Pricing** opens the availability page. There you can add hours, copy hours to other days, add unavailable days (with a warning if booked calls fall on them), and save. If you leave or switch tabs with unsaved changes, a confirmation modal appears.
+
+### Upcoming call timeline
+
+Kabir Singh's demo call is scheduled **12 minutes after your first login**, so you can see each state in order:
+
+1. **More than 10 minutes before:** "Next call" card with "Opens at" time.
+2. **10 minutes before:** **Join call** becomes active, and a "Your call with Kabir is coming up" popup appears on any dashboard page.
+3. **Call time:** live state with **Join now** and a "Kabir is waiting" popup.
+
+The schedule is saved in your browser, so it stays the same across logins. After the call ends, the next upcoming call takes its place.
+
+## Notes
+
+- There is no backend. Accounts, sessions, bookings and availability are mock data saved in the browser's `localStorage`, so each browser has its own data.
+- SMS codes, reset emails and calls are simulated.
+- Dates and times are generated relative to today, so they differ from the fixed dates in the Figma.
+
+## Tech stack
+
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Deployed on Vercel
+
+## Run locally
+
+Requires **Node.js 18 or newer**.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To create a production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Purple-merit
+```bash
+npm run build
+npm start
+```
