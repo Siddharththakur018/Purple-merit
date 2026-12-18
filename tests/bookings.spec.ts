@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 1440, height: 1024 }, channel: "chrome" });
 const base = process.env.TEST_URL || "http://localhost:3000";
 test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 9, 5, 16, 2));
+  await page.clock.setFixedTime(new Date(2026, 9, 5, 15, 48));
   await page.addInitScript(() => {
     const key = "creators:demo:",
       id = "karinadang.design@gmail.com";
@@ -18,12 +18,8 @@ test.beforeEach(async ({ page }) => {
     );
     localStorage.setItem(key + "bookings-step1:" + id, "done");
   });
-  // Seed a 4 PM call, then exercise the earlier states on the same day.
-  await page.goto(base + "/dashboard");
-  await expect(
-    page.getByText("Kabir is waiting — your call has started"),
-  ).toBeVisible();
-  await page.clock.setFixedTime(new Date(2026, 9, 5, 13, 45));
+  await page.goto(base + "/dashboard/bookings");
+  await expect(page.getByText("Starts in 12 min")).toBeVisible();
 });
 test("hours, matching days and persistence", async ({ page: p }) => {
   const click = (name: string) =>
@@ -54,12 +50,12 @@ test("hours, matching days and persistence", async ({ page: p }) => {
 });
 test("join and manage", async ({ page: p }) => {
   await p.goto(base + "/dashboard/bookings");
-  await expect(p.getByText("Starts in 2h 15m")).toBeVisible();
+  await expect(p.getByText("Starts in 12 min")).toBeVisible();
   await p.screenshot({ path: "test-results/fans.png" });
   await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 52));
   await expect(p.getByText("Join call")).toBeEnabled();
   await p.screenshot({ path: "test-results/bookings.png", fullPage: true });
-  await p.getByText("Remind me later").click();
+  await p.getByText("Remind me in 5 min").click();
   await p.getByText("Join call").click();
   await expect(p.getByText("Call lobby")).toBeVisible();
   await p.keyboard.press("Escape");
@@ -175,17 +171,17 @@ test("request panel, decline, undo and more menu", async ({ page: p }) => {
 });
 test("reminders and live call", async ({ page: p }) => {
   await p.goto(base + "/dashboard/bookings");
-  await expect(p.getByText("Starts in 2h 15m")).toBeVisible();
-  await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 50));
+  await expect(p.getByText("Starts in 12 min")).toBeVisible();
   await p.goto(base + "/dashboard");
-  await expect(
-    p.getByText("Your call with Kabir is starting in 10 min"),
-  ).toBeVisible();
+  await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 50));
+  await expect(p.getByText("STARTS IN 10 MIN")).toBeVisible();
+  await expect(p.getByText("Your call with Kabir is coming up")).toBeVisible();
   await p.screenshot({ path: "test-results/reminder.png" });
-  await p.getByText("Remind me later").click();
-  await expect(p.getByText("Open details")).toHaveCount(0);
+  await p.getByText("Remind me in 5 min").click();
+  await expect(p.getByText("Open lobby")).toHaveCount(0);
   await p.clock.setFixedTime(new Date(2026, 9, 5, 15, 55));
-  await p.getByText("Open details").click({ timeout: 5000 });
+  await p.getByText("Open lobby").click({ timeout: 5000 });
+  await expect(p.getByRole("dialog", { name: "Call lobby" })).toBeVisible();
   await p.keyboard.press("Escape");
   await p.clock.setFixedTime(new Date(2026, 9, 5, 16, 2));
   await expect(p.getByText("Join now")).toBeVisible();
@@ -277,4 +273,29 @@ test("live notification placement, timeout and fan photos", async ({
   await page.goto(base + "/dashboard/bookings/availability");
   await expect(page.getByText("Weekly hours")).toBeVisible();
   await expect(popup).toHaveCount(0);
+});
+
+test("upcoming alert on availability appears only once", async ({ page }) => {
+  await page.goto(base + "/dashboard/bookings/availability");
+  await page.clock.setFixedTime(new Date(2026, 9, 5, 15, 50));
+  await expect(page.getByText("STARTS IN 10 MIN")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Weekly hours")).toBeVisible();
+  await page.goto(base + "/dashboard/bookings");
+  await expect(page.getByText("Starts in 10 min")).toBeVisible();
+  await expect(page.getByText("Open lobby")).toHaveCount(0);
+});
+
+test("earnings comparison follows the displayed month across a year boundary", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page
+    .getByRole("button", { name: "Decline", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Decline request" }).click();
+  await expect(page.getByText("+18% vs November")).toBeVisible();
+  await page.clock.setFixedTime(new Date(2027, 0, 1, 12));
+  await expect(page.getByText("+18% vs December")).toBeVisible();
 });

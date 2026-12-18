@@ -22,12 +22,21 @@ import Toast from "./Toast";
 type Reminder = { call: CallRequest; key: string; minutes: number };
 export default function CallNotification() {
   const path = usePathname();
-  if (path !== "/dashboard" && path !== "/dashboard/bookings")
-    return <BrandNotification />;
-  return <CallReminder home={path === "/dashboard"} />;
+  return (
+    <CallReminder
+      home={path === "/dashboard"}
+      showLive={path === "/dashboard" || path === "/dashboard/bookings"}
+    />
+  );
 }
 
-function CallReminder({ home }: { home: boolean }) {
+function CallReminder({
+  home,
+  showLive,
+}: {
+  home: boolean;
+  showLive: boolean;
+}) {
   const { user } = useAuth();
   const contact = user ? ("email" in user ? user.email : user.phone) : null;
   const [notice, set] = useState<Reminder | null>(null);
@@ -48,7 +57,7 @@ function CallReminder({ home }: { home: boolean }) {
   useEffect(() => {
     if (!contact) return;
     function check() {
-      if (!contact || !isHoursStepDone(contact)) return;
+      if (!contact) return;
       const now = Date.now();
       const calls = getRequests(contact)
         .filter((r) => r.status === "accepted")
@@ -56,13 +65,20 @@ function CallReminder({ home }: { home: boolean }) {
       for (const call of calls) {
         const delta = Date.parse(call.scheduledAt) - now;
         if (delta > 600000 || delta <= -call.durationMin * 60000) continue;
+        if (delta <= 0 && (!showLive || !isHoursStepDone(contact))) continue;
         const key =
           call.id + ":" + call.scheduledAt + (delta <= 0 ? ":live" : ":soon");
-        if (
-          sessionStorage.getItem(contact + key) ||
-          Number(localStorage.getItem(contact + key)) > now
-        )
-          continue;
+        if (sessionStorage.getItem(contact + key)) continue;
+        if (delta > 0) {
+          const reminder = localStorage.getItem(contact + key);
+          if (reminder === "shown") {
+            // Keep an already visible alert, but never replay it after a reload.
+            set((old) => (old?.key === key ? old : null));
+            return;
+          }
+          if (Number(reminder) > now) continue;
+          localStorage.setItem(contact + key, "shown");
+        }
         const minutes = Math.ceil(delta / 60000);
         set((old) =>
           old?.key === key && old.minutes === minutes
@@ -79,15 +95,16 @@ function CallReminder({ home }: { home: boolean }) {
       clearTimeout(start);
       clearInterval(timer);
     };
-  }, [contact]);
+  }, [contact, showLive]);
   if (joining) return <Toast message="Joining call…" />;
   if (details)
     return (
       <div className={workspace + " fixed"}>
-        <Modal label="Call details" close={() => open(null)}>
-          <h2>{details.from}</h2>
+        <Modal label="Call lobby" close={() => open(null)}>
+          <h2>Call lobby</h2>
           <p className="my-5">
-            {interval(details)} · {details.medium} · {details.durationMin} min
+            {details.from} · {interval(details)} · {details.medium} ·{" "}
+            {details.durationMin} min
           </p>
           <button className={action + largeButton} onClick={() => open(null)}>
             Close
@@ -95,7 +112,12 @@ function CallReminder({ home }: { home: boolean }) {
         </Modal>
       </div>
     );
-  if (!contact || !notice || hiddenKey === notice.key)
+  if (
+    !contact ||
+    !notice ||
+    hiddenKey === notice.key ||
+    (!showLive && notice.minutes <= 0)
+  )
     return <BrandNotification />;
   const { call, key, minutes } = notice;
   const live = minutes <= 0,
@@ -109,7 +131,9 @@ function CallReminder({ home }: { home: boolean }) {
       role="status"
       className={
         "fixed right-6 z-40 w-[360px] max-w-[calc(100vw-48px)] rounded-2xl border border-(--line) bg-white p-4 text-[13px] shadow-[0_12px_28px_#0003] " +
-        (home ? "top-20 md:top-6" : "top-60 min-[768px]:top-40 min-[1200px]:top-20")
+        (home
+          ? "top-20 md:top-6"
+          : "top-60 min-[768px]:top-40 min-[1200px]:top-20")
       }
     >
       <div className="flex items-start gap-3">
@@ -123,16 +147,12 @@ function CallReminder({ home }: { home: boolean }) {
               (live ? "text-[#ca2626]" : "text-(--muted)")
             }
           >
-            {live ? "• Live now" : "Starting soon"}
+            {live ? "• Live now" : `STARTS IN ${minutes} MIN`}
           </b>
           <strong className="my-0.5 block text-[15px] leading-5">
             {live
               ? name + " is waiting — your call has started"
-              : "Your call with " +
-                name +
-                " is starting in " +
-                minutes +
-                " min"}
+              : `Your call with ${name} is coming up`}
           </strong>
           <div className="text-xs text-(--muted)">
             {call.from} · {call.medium} · {call.durationMin} min
@@ -151,7 +171,7 @@ function CallReminder({ home }: { home: boolean }) {
             set(null);
           }}
         >
-          {live ? "Dismiss" : "Remind me later"}
+          {live ? "Dismiss" : "Remind me in 5 min"}
         </button>
         <button
           className={solid + (live ? " bg-[#d94949]!" : "")}
@@ -162,7 +182,7 @@ function CallReminder({ home }: { home: boolean }) {
           }}
         >
           {call.medium === "Video" ? <Video size={14} /> : <Phone size={14} />}
-          {live ? "Join now" : "Open details"}
+          {live ? "Join now" : "Open lobby"}
         </button>
       </div>
     </aside>

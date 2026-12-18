@@ -9,7 +9,7 @@
 - **OTP** `123456` (any phone number)
 - Profile photo is required during signup — any image works. Use a PNG or JPG under 5 MB.
 
-Use the demo email for the password screen and a live call with Kabir. Use an unused email such as `newuser123@gmail.com` to create an account. Select **Save Photo** after cropping to enable **Continue**. Complete or skip website setup, then select **Set up bookings**.
+Kabir’s demo call starts 12 minutes after first login. The lobby opens after two minutes. The schedule persists in this browser across logins. Use an unused email such as `newuser123@gmail.com` to create an account. Select **Save Photo** after cropping to enable **Continue**. Complete or skip website setup, then select **Set up bookings**.
 
 Mobile login accepts any test number. Other six-digit codes show **That code didn't match. Try again.** SMS messages, reset emails and calls are simulated.
 

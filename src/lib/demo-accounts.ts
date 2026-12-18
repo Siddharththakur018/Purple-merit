@@ -1,4 +1,4 @@
-import { markHoursStepDone } from "./bookings";
+import { getRequests, markHoursStepDone } from "./bookings";
 
 const demoEmail = "demo@creators.app";
 
@@ -113,8 +113,11 @@ export function readSession() {
 }
 
 export function saveSession(contact: string | null) {
-  if (contact) localStorage.setItem(sessionKey, contact.trim().toLowerCase());
-  else localStorage.removeItem(sessionKey);
+  if (contact) {
+    // Seed the schedule at sign-in, before onboarding or dashboard navigation.
+    getRequests(contact);
+    localStorage.setItem(sessionKey, contact.trim().toLowerCase());
+  } else localStorage.removeItem(sessionKey);
   window.dispatchEvent(new Event(sessionChanged));
 }
 

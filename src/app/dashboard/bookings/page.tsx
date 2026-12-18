@@ -281,6 +281,12 @@ function ConfiguredBookings({ contact }: { contact: string }) {
   );
   const past = accepted.filter((r) => !upcoming.includes(r));
   const next = upcoming[0];
+  const currentMonth = new Date(now);
+  const previousMonth = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth() - 1,
+    1,
+  );
   const minutes = next
     ? Math.ceil((Date.parse(next.scheduledAt) - now) / 60000)
     : Infinity;
@@ -509,7 +515,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                         {live ? "Join now" : "Join"}
                       </button>
                     </>
-                  ) : i === 0 && today ? (
+                  ) : i === 0 && (today || minutes <= 60) ? (
                     <button
                       onClick={() => view(r)}
                       className="ml-auto flex items-center gap-2 text-xs font-medium"
@@ -603,12 +609,13 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 <div className="flex items-center gap-2">
                   <Wallet size={14} />
                   Earned from calls ·{" "}
-                  {new Date(now).toLocaleString("en-US", { month: "short" })}
+                  {currentMonth.toLocaleString("en-US", { month: "short" })}
                 </div>
                 <strong className="my-3 block text-2xl text-(--ink)">
                   ₹24,300
                 </strong>
-                +18% vs September
+                +18% vs{" "}
+                {previousMonth.toLocaleString("en-US", { month: "long" })}
               </div>
             </div>
           )}
