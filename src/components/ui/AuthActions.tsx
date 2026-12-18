@@ -15,7 +15,7 @@ export default function AuthActions() {
 
   const contact = "email" in user ? user.email : user.phone;
   return (
-    <div className="flex max-w-full items-center gap-3 font-sans text-sm text-zinc-900">
+    <div className="flex max-w-full items-center gap-3 [body:has([data-profile-setup])_&]:hidden font-sans text-sm text-zinc-900">
       <span role="status" className="hidden truncate sm:block sm:max-w-48" title={contact}>
         <span className="sr-only">Signed in as </span>{contact}
       </span>

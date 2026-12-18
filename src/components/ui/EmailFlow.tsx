@@ -41,7 +41,7 @@ export default function EmailFlow({ email, initial, edit }: {
     login: "Welcome back! Enter your password to continue.",
     create: "This demo account stays in this browser. Use a test password.",
     reset: "We’ll send a reset link to the email above.",
-    inbox: `Password reset preview for ${email}. No email was sent.`,
+    inbox: `We've sent a reset link to ${email}.`,
   };
 
   function go(next: Step) {
@@ -86,6 +86,9 @@ export default function EmailFlow({ email, initial, edit }: {
           className="cursor-pointer font-semibold text-zinc-900 hover:underline">Edit</button>
       </div>
       <div>
+        {(step === "reset" || step === "inbox") && (
+          <p className="mb-2 text-xs text-zinc-500">Demo only · Email delivery is simulated.</p>
+        )}
         <h2 id="auth-title" className="text-base font-medium">{titles[step]}</h2>
         <p className="mt-1 break-words text-zinc-600">{descriptions[step]}</p>
       </div>
@@ -95,7 +98,7 @@ export default function EmailFlow({ email, initial, edit }: {
         <>
           <button autoFocus className={primary} onClick={() => go("login")}>Back to Log In</button>
           <p className="text-xs text-zinc-500" role="status">
-            {resent ? "Resend simulated. No email was sent." : <>Didn’t get it?{" "}
+            {resent ? "We've sent another reset link." : <>Didn’t get it?{" "}
               <button className="cursor-pointer hover:underline" onClick={() => setResent(true)}>Resend link</button>
             </>}
           </p>

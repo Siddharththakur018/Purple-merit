@@ -22,6 +22,7 @@ export default function ProfileGate() {
 }
 function ProfileSetup({ contact }: { contact: string }) {
   const router = useRouter();
+  const { logout } = useAuth();
   const [profile, setProfile] = useState(() => getProfile(contact));
   const [stage, setStage] = useState<"profile" | "website">("profile");
   const [pendingProfile, setPendingProfile] = useState<PendingProfile | null>(
@@ -48,13 +49,21 @@ function ProfileSetup({ contact }: { contact: string }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-white/70 p-4">
+    <div className="fixed inset-0 z-[100] grid grid-cols-1 place-items-center bg-white/70 p-4">
       <div
         role="dialog"
+        data-profile-setup
         aria-modal="true"
         aria-labelledby="auth-title"
-        className="max-h-[90dvh] w-full max-w-[496px] overflow-y-auto rounded-[20px] bg-white text-center shadow-2xl"
+        className="max-h-[90dvh] min-w-0 w-full max-w-[496px] overflow-y-auto rounded-[20px] bg-white text-center shadow-2xl"
       >
+        <button
+          type="button"
+          className="ml-auto mr-4 mt-3 -mb-7 block cursor-pointer px-2 py-1 text-sm font-medium text-zinc-700 hover:underline"
+          onClick={logout}
+        >
+          Log Out
+        </button>
         <ProfileCompletion
           contact={contact}
           onContinue={(next) => {

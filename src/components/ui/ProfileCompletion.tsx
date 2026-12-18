@@ -45,38 +45,38 @@ export default function ProfileCompletion({ contact, onContinue }: {
       </div>
 
       <form
-        className="mt-5 grid gap-4 text-left"
+        className="mt-5 grid grid-cols-1 gap-4 text-left"
         onSubmit={(event) => {
           event.preventDefault();
           if (!canContinue) return;
           onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), username: username.trim(), avatar });
         }}
       >
-        <div className="grid grid-cols-2 gap-3">
-          <label className="grid gap-1 text-sm font-semibold text-zinc-900">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
             First Name
             <input
               required
               value={firstName}
               placeholder="First name"
               onChange={(event) => setFirstName(event.target.value)}
-              className="h-11 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
+              className="h-11 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
             />
           </label>
-          <label className="grid gap-1 text-sm font-semibold text-zinc-900">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
             Last Name
             <input
               required
               value={lastName}
               placeholder="Last name"
               onChange={(event) => setLastName(event.target.value)}
-              className="h-11 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
+              className="h-11 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
             />
           </label>
         </div>
 
         <div>
-          <label className="grid gap-1 text-sm font-semibold text-zinc-900">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
             Username
             <input
               required
@@ -85,7 +85,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               aria-invalid={taken}
               aria-describedby={taken ? "username-error" : undefined}
               onChange={(event) => setUsername(slugify(event.target.value))}
-              className={`h-11 rounded-lg border px-3 text-sm font-normal outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
+              className={`h-11 w-full min-w-0 rounded-lg border px-3 text-sm font-normal outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
             />
           </label>
           {taken && (
@@ -106,7 +106,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               </div>
             </div>
           )}
-          <p className="mt-1.5 text-center text-xs text-zinc-500">creators.app/{username || "username"}</p>
+          <p className="mt-1.5 break-all text-center text-xs text-zinc-500">creators.app/{username || "username"}</p>
         </div>
 
         <button className={primary} disabled={!canContinue}>
