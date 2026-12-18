@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getProfile, saveProfile, type Profile } from "@/lib/demo-accounts";
-import { authCard } from "./authStyles";
 import ProfileCompletion from "./ProfileCompletion";
 import WebsiteSetup from "./WebsiteSetup";
 
@@ -56,11 +55,11 @@ function ProfileSetup({ contact }: { contact: string }) {
         data-profile-setup
         aria-modal="true"
         aria-labelledby="auth-title"
-        className={authCard + " min-w-0 text-center shadow-2xl"}
+        className="max-h-[90dvh] w-full min-w-0 max-w-[440px] overflow-y-auto rounded-[20px] bg-white p-6 text-center shadow-2xl outline-none"
       >
         <button
           type="button"
-          className="ml-auto mr-4 mt-3 -mb-7 block cursor-pointer px-2 py-1 text-sm font-medium text-zinc-700 hover:underline"
+          className="ml-auto mb-1 block cursor-pointer px-2 py-1 text-sm font-medium text-zinc-700 hover:underline"
           onClick={logout}
         >
           Log Out

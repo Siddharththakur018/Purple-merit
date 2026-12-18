@@ -69,6 +69,13 @@ test("new account reaches availability via onboarding", async ({ page }) => {
   await click(page, "Continue with Email");
   await page.getByPlaceholder("Create a password").fill("Example123!");
   await click(page, "Create Account");
+  const profile = page.getByRole("dialog", { name: "Complete your profile" });
+  await expect(profile).toHaveCSS("width", "440px");
+  await expect(profile).toHaveCSS("padding", "24px");
+  await expect(profile.getByRole("heading")).toHaveCSS("font-size", "28px");
+  await expect(
+    profile.locator("input[type=file]").locator("..").getByRole("button"),
+  ).toHaveCSS("width", "88px");
   await page.getByPlaceholder("First name").fill("Test");
   await page.getByPlaceholder("Last name").fill("Reviewer");
   const username = page.getByPlaceholder("Choose a username");
@@ -81,6 +88,16 @@ test("new account reaches availability via onboarding", async ({ page }) => {
   for (const color of ["Purple", "Charcoal", "Orange", "Red"]) {
     await expect(page.getByText(color, { exact: true })).toBeVisible();
   }
+  const controls = page
+    .getByRole("heading", { name: "Make it yours" })
+    .locator("../..");
+  await expect(controls).toHaveCSS("width", "508px");
+  await expect(controls.locator("li svg")).toHaveCount(3);
+  const preview = page
+    .getByRole("button", { name: "Complete Building the Website" })
+    .locator("../..");
+  await expect(preview).toHaveCSS("width", "796px");
+  expect((await preview.boundingBox())!.x).toBe(52);
   await click(page, "Orange");
   await expect(
     page.getByRole("button", { name: "Complete Building the Website" }),

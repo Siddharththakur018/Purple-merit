@@ -107,7 +107,7 @@ export default function AvatarUpload({ value, onChange, invalid }: {
       <button
         type="button"
         onClick={pick}
-        className={`relative grid size-[62px] cursor-pointer place-items-center rounded-full bg-zinc-100 ${invalid || error ? "ring-2 ring-red-600" : ""}`}
+        className={`relative grid size-[88px] cursor-pointer place-items-center rounded-full bg-zinc-100 ${invalid || error ? "ring-2 ring-red-600" : ""}`}
       >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element

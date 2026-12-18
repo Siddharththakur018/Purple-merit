@@ -1,6 +1,6 @@
 "use client";
 
-import { authPadding, primary } from "./authStyles";
+import { primary } from "./authStyles";
 import { useState } from "react";
 import AvatarUpload from "./AvatarUpload";
 import FieldError from "./FieldError";
@@ -35,8 +35,8 @@ export default function ProfileCompletion({ contact, onContinue }: {
   const canContinue = otherFieldsFilled && !!avatar;
 
   return (
-    <div className={authPadding + " py-12 text-center"}>
-      <h2 id="auth-title" className="text-lg font-semibold text-zinc-900">Complete your profile</h2>
+    <div className="text-center">
+      <h2 id="auth-title" className="text-[28px] leading-tight font-bold text-zinc-900">Complete your profile</h2>
       <p className="mt-1 text-sm text-zinc-600">This is how fans will see you.</p>
 
       <div className="mt-6">
@@ -52,30 +52,30 @@ export default function ProfileCompletion({ contact, onContinue }: {
         }}
       >
         <div className="grid grid-cols-2 gap-3">
-          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-xs font-normal text-[#6B6B6B]">
             First Name
             <input
               required
               value={firstName}
               placeholder="First name"
               onChange={(event) => setFirstName(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
+              className="h-14 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal text-zinc-900 outline-none focus:border-zinc-500"
             />
           </label>
-          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-xs font-normal text-[#6B6B6B]">
             Last Name
             <input
               required
               value={lastName}
               placeholder="Last name"
               onChange={(event) => setLastName(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
+              className="h-14 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal text-zinc-900 outline-none focus:border-zinc-500"
             />
           </label>
         </div>
 
         <div>
-          <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
+          <label className="grid min-w-0 grid-cols-1 gap-1 text-xs font-normal text-[#6B6B6B]">
             Username
             <input
               required
@@ -84,7 +84,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               aria-invalid={taken}
               aria-describedby={taken ? "username-error" : undefined}
               onChange={(event) => setUsername(slugify(event.target.value))}
-              className={`h-14 w-full min-w-0 rounded-lg border px-3 text-sm font-normal outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
+              className={`h-14 w-full min-w-0 rounded-lg border px-3 text-sm font-normal text-zinc-900 outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
             />
           </label>
           {taken && (

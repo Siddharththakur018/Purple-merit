@@ -1,5 +1,6 @@
 "use client";
 
+import { CreditCard, ImageIcon, Link2 } from "lucide-react";
 import { useState } from "react";
 
 const colors = [
@@ -31,11 +32,11 @@ export default function WebsiteSetup({ profile, onDone }: {
   const displayName = `${profile.firstName} ${profile.lastName}`.trim();
 
   return (
-    <div className={color.accent + " mx-auto max-w-6xl px-5 py-14 text-center sm:px-8"}>
+    <div className={color.accent + " mx-auto w-[calc(100%-40px)] max-w-[1336px] py-14 text-center sm:w-[calc(100%-64px)] lg:w-[calc(100%-104px)]"}>
       <h2 id="auth-title" className="text-2xl font-bold text-zinc-900">Here&apos;s your website</h2>
       <p className="mt-1 text-sm text-zinc-600">Preview and customize the look — you can always change this later.</p>
 
-      <div className="mt-6 grid gap-4 text-left lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid gap-4 text-left lg:grid-cols-[minmax(0,796fr)_minmax(0,508fr)] lg:gap-8">
         <div className="min-w-0">
           <div className={fontClasses[font] + " overflow-hidden rounded-xl border border-zinc-200"}>
             <div className="flex items-center gap-1.5 border-b border-zinc-100 bg-zinc-50 px-3 py-2">
@@ -232,9 +233,9 @@ export default function WebsiteSetup({ profile, onDone }: {
             </div>
           </div>
           <ul className="grid gap-2 rounded-xl border border-zinc-200 p-4 text-xs text-zinc-600">
-            <li>Post exclusive content for your subscribers</li>
-            <li>Sell memberships &amp; one-off unlocks</li>
-            <li>Replace every other bio link with this one</li>
+            <li className="flex items-center gap-2"><ImageIcon aria-hidden="true" size={16} className="shrink-0 text-zinc-500" />Post exclusive content for your subscribers</li>
+            <li className="flex items-center gap-2"><CreditCard aria-hidden="true" size={16} className="shrink-0 text-zinc-500" />Sell memberships &amp; one-off unlocks</li>
+            <li className="flex items-center gap-2"><Link2 aria-hidden="true" size={16} className="shrink-0 text-zinc-500" />Replace every other bio link with this one</li>
           </ul>
         </div>
       </div>
