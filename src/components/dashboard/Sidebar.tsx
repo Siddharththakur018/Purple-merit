@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getProfile, type Profile } from "@/lib/demo-accounts";
 
@@ -80,7 +80,9 @@ function AvatarBadge({
 export default function Sidebar() {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(false);
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountButton = useRef<HTMLButtonElement>(null);
 
   const contact = user ? ("email" in user ? user.email : user.phone) : null;
 
@@ -166,10 +168,26 @@ export default function Sidebar() {
             })}
           </nav>
         ))}
-        <div className="mt-auto pt-6">
-          <Link
-            href="/"
-            className="flex min-h-14 items-center gap-3 rounded-xl border border-(--line) bg-white px-[11px] py-2.5 text-[13px]"
+        <div
+          className="relative mt-auto pt-6"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setAccountOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setAccountOpen(false);
+              accountButton.current?.focus();
+            }
+          }}
+        >
+          <button
+            type="button"
+            ref={accountButton}
+            aria-expanded={accountOpen}
+            aria-controls="account-actions"
+            onClick={() => setAccountOpen(!accountOpen)}
+            className="flex w-full text-left min-h-14 items-center gap-3 rounded-xl border border-(--line) bg-white px-[11px] py-2.5 text-[13px]"
           >
             <AvatarBadge profile={profile} />
             <span className="min-w-0">
@@ -179,7 +197,26 @@ export default function Sidebar() {
               </span>
             </span>
             <ChevronsUpDown className="ml-auto" />
-          </Link>
+          </button>
+          <div
+            id="account-actions"
+            hidden={!accountOpen}
+            className="absolute inset-x-0 bottom-[calc(100%-16px)] rounded-xl border border-(--line) bg-white p-1 text-sm shadow-lg"
+          >
+            <Link
+              className="block rounded-lg px-3 py-2 hover:bg-(--soft)"
+              href="/"
+            >
+              Visit homepage
+            </Link>
+            <button
+              type="button"
+              className="w-full rounded-lg px-3 py-2 text-left hover:bg-(--soft)"
+              onClick={logout}
+            >
+              Log Out
+            </button>
+          </div>
         </div>
       </div>
     </aside>

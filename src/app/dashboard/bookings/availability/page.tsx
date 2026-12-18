@@ -158,7 +158,7 @@ function Editor({ contact }: { contact: string }) {
     }
   }
   return (
-    <div className={workspace}>
+    <div className={workspace + " pb-8!"}>
       <button
         className="mb-6 flex items-center gap-2 font-medium text-(--muted)"
         onClick={() => navigate("/dashboard/bookings")}
@@ -243,43 +243,45 @@ function Editor({ contact }: { contact: string }) {
                 No one can book you on these days. If your AI agent is on, it
                 still takes brand calls.
               </p>
-              {settings.unavailableDays.map((d) => {
-                const [month, ...dates] = formatUnavailableRange(
-                  d.startDate,
-                  d.endDate,
-                ).split(" ");
-                return (
-                  <div
-                    key={d.id}
-                    className="flex min-h-[55px] items-center gap-3 rounded-[10px] bg-(--soft) px-3 py-2"
-                  >
-                    <strong className="text-center text-[15px]">
-                      <span className="block text-[10px] leading-3 text-(--light)">
-                        {month}
-                      </span>
-                      {dates.join(" ")}
-                    </strong>
-                    <div className="min-w-0">
-                      <b className="block truncate">{d.label}</b>
-                      <p>Unavailable all day</p>
-                    </div>
-                    <button
-                      className="ml-auto text-(--light)"
-                      aria-label={"Remove " + d.label}
-                      onClick={() =>
-                        set({
-                          ...settings,
-                          unavailableDays: settings.unavailableDays.filter(
-                            (x) => x.id !== d.id,
-                          ),
-                        })
-                      }
+              {[...settings.unavailableDays]
+                .sort((a, b) => a.startDate.localeCompare(b.startDate))
+                .map((d) => {
+                  const [month, ...dates] = formatUnavailableRange(
+                    d.startDate,
+                    d.endDate,
+                  ).split(" ");
+                  return (
+                    <div
+                      key={d.id}
+                      className="flex min-h-[55px] items-center gap-3 rounded-[10px] bg-(--soft) px-3 py-2"
                     >
-                      <X size={15} />
-                    </button>
-                  </div>
-                );
-              })}
+                      <strong className="text-center text-[15px]">
+                        <span className="block text-[10px] leading-3 text-(--light)">
+                          {month}
+                        </span>
+                        {dates.join(" ")}
+                      </strong>
+                      <div className="min-w-0">
+                        <b className="block truncate">{d.label}</b>
+                        <p>Unavailable all day</p>
+                      </div>
+                      <button
+                        className="ml-auto text-(--light)"
+                        aria-label={"Remove " + d.label}
+                        onClick={() =>
+                          set({
+                            ...settings,
+                            unavailableDays: settings.unavailableDays.filter(
+                              (x) => x.id !== d.id,
+                            ),
+                          })
+                        }
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  );
+                })}
               <button className={action} onClick={() => show(true)}>
                 Add unavailable days
               </button>
@@ -341,7 +343,7 @@ function Editor({ contact }: { contact: string }) {
           </div>
         </div>
       )}
-      <div className="fixed right-3 bottom-4 z-10 flex max-w-[94vw] items-center gap-2.5 rounded-full border border-(--line) bg-white p-2 pl-4 shadow-[0_8px_24px_#0002] sm:right-8 sm:bottom-6">
+      <div className="mt-8 ml-auto flex w-fit max-w-full items-center gap-2.5 rounded-full border border-(--line) bg-white p-2 pl-4 shadow-[0_8px_24px_#0002]">
         <Globe size={15} />
         <div className="min-w-0 truncate font-bold">
           <p className="text-[11px] leading-3 font-medium">Your booking page</p>

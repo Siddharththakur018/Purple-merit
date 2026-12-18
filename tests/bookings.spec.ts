@@ -185,3 +185,50 @@ test("reminders and live call", async ({ page: p }) => {
   await expect(p.getByText("Join now")).toHaveCount(2);
   await p.screenshot({ path: "test-results/live.png" });
 });
+
+test("account card opens actions in place and supports logout", async ({
+  page,
+}) => {
+  await page.goto(base + "/dashboard/bookings");
+  const account = page.getByRole("button", { name: /Karina Dang/ });
+  await account.click();
+  await expect(
+    page.getByRole("link", { name: "Visit homepage" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(base + "/dashboard/bookings");
+  await account.press("Escape");
+  await expect(account).toHaveAttribute("aria-expanded", "false");
+  await account.click();
+  await page.getByRole("button", { name: "Log Out" }).click();
+  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
+});
+
+test("earlier unavailable days appear first and the booking bar clears content", async ({
+  page,
+}) => {
+  await page.goto(base + "/dashboard/bookings/availability");
+  await page.getByText("Add unavailable days").click();
+  const dialog = page.getByRole("dialog");
+  for (const day of ["10", "11"]) {
+    await dialog.getByRole("button", { name: day, exact: true }).click();
+  }
+  await dialog.getByRole("textbox").fill("Earlier trip");
+  await dialog.getByRole("button", { name: "Add unavailable days" }).click();
+  await expect(
+    page.getByText(/Earlier trip|Travelling/, { exact: true }).first(),
+  ).toHaveText("Earlier trip");
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const bar = await page
+      .getByText("Your booking page")
+      .locator("../..")
+      .boundingBox();
+    for (const label of ["Barter collaborations", "Weekly hours"]) {
+      const section = await page
+        .getByRole("heading", { name: label })
+        .locator("..")
+        .boundingBox();
+      expect(bar!.y).toBeGreaterThan(section!.y + section!.height);
+    }
+  }
+});
