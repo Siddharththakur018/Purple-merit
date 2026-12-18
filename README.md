@@ -2,9 +2,16 @@
 
 [Open the demo](https://purple-merit-peach.vercel.app) and select **Sign In**.
 
-- For the returning-user flow, enter `demo@creators.app` and `Creator123!` to open Bookings directly in any browser. Try an incorrect password first to see the error.
-- For mobile login, select **Use Mobile Number**, enter any test number and select **Send Code**. Enter `123456` and select **Verify**. Any other six-digit code shows **Incorrect code**. No SMS is sent.
-- For onboarding, use a fresh browser profile or an unused email such as `newuser123@gmail.com`. Create a test password and fill in your name and username. **A profile photo is required.** Choose a PNG or JPG under 5 MB and select **Save Photo** to enable **Continue**. Complete or skip website setup. Select **Set up bookings** to configure availability.
+## Demo access
+
+- **Email** `demo@creators.app`
+- **Password** `Creator123!`
+- **OTP** `123456` (any phone number)
+- Profile photo is required during signup — any image works. Use a PNG or JPG under 5 MB.
+
+Use the demo email for the password screen and a live call with Kabir. Use an unused email such as `newuser123@gmail.com` to create an account. Select **Save Photo** after cropping to enable **Continue**. Complete or skip website setup, then select **Set up bookings**.
+
+Mobile login accepts any test number. Other six-digit codes show **Incorrect code**. SMS messages, reset emails and calls are simulated.
 
 Accounts, sessions and booking changes are mock data stored in this browser only. Use test credentials and a sample image.
 

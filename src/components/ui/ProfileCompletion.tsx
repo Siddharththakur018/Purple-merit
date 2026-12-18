@@ -1,11 +1,10 @@
 "use client";
 
+import { authPadding, primary } from "./authStyles";
 import { useState } from "react";
 import AvatarUpload from "./AvatarUpload";
 import FieldError from "./FieldError";
 import { isUsernameTaken, type Profile } from "@/lib/demo-accounts";
-
-const primary = "h-11 w-full cursor-pointer rounded-lg bg-zinc-900 font-semibold text-white disabled:cursor-default disabled:bg-zinc-200 disabled:text-zinc-400";
 
 function slugify(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 20);
@@ -36,23 +35,23 @@ export default function ProfileCompletion({ contact, onContinue }: {
   const canContinue = otherFieldsFilled && !!avatar;
 
   return (
-    <div className="px-5 py-[42px] text-center sm:px-[42px]">
+    <div className={authPadding + " py-12 text-center"}>
       <h2 id="auth-title" className="text-lg font-semibold text-zinc-900">Complete your profile</h2>
       <p className="mt-1 text-sm text-zinc-600">This is how fans will see you.</p>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <AvatarUpload value={avatar} invalid={otherFieldsFilled && !avatar} onChange={setAvatar} />
       </div>
 
       <form
-        className="mt-5 grid grid-cols-1 gap-4 text-left"
+        className="mt-6 grid grid-cols-1 gap-[18px] text-left"
         onSubmit={(event) => {
           event.preventDefault();
           if (!canContinue) return;
           onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), username: username.trim(), avatar });
         }}
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
             First Name
             <input
@@ -60,7 +59,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               value={firstName}
               placeholder="First name"
               onChange={(event) => setFirstName(event.target.value)}
-              className="h-11 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
+              className="h-14 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
             />
           </label>
           <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold text-zinc-900">
@@ -70,7 +69,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               value={lastName}
               placeholder="Last name"
               onChange={(event) => setLastName(event.target.value)}
-              className="h-11 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
+              className="h-14 w-full min-w-0 rounded-lg border border-zinc-200 px-3 text-sm font-normal outline-none focus:border-zinc-500"
             />
           </label>
         </div>
@@ -85,7 +84,7 @@ export default function ProfileCompletion({ contact, onContinue }: {
               aria-invalid={taken}
               aria-describedby={taken ? "username-error" : undefined}
               onChange={(event) => setUsername(slugify(event.target.value))}
-              className={`h-11 w-full min-w-0 rounded-lg border px-3 text-sm font-normal outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
+              className={`h-14 w-full min-w-0 rounded-lg border px-3 text-sm font-normal outline-none ${taken ? "border-red-600" : "border-zinc-200 focus:border-zinc-500"}`}
             />
           </label>
           {taken && (

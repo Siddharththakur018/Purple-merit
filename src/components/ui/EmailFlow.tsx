@@ -1,3 +1,4 @@
+import { authPadding, primary } from "./authStyles";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import FieldError from "./FieldError";
@@ -13,7 +14,6 @@ const titles = {
   inbox: "Check your inbox",
 };
 
-const primary = "h-[43px] w-full cursor-pointer rounded-lg bg-zinc-900 font-semibold text-white hover:bg-zinc-800 disabled:cursor-default disabled:bg-zinc-200 disabled:text-zinc-400";
 
 export default function EmailFlow({ email, initial, edit }: {
   email: string;
@@ -41,7 +41,7 @@ export default function EmailFlow({ email, initial, edit }: {
     login: "Welcome back! Enter your password to continue.",
     create: "This demo account stays in this browser. Use a test password.",
     reset: "We’ll send a reset link to the email above.",
-    inbox: `We've sent a reset link to ${email}.`,
+    inbox: `We've sent a password reset link to ${email}.`,
   };
 
   function go(next: Step) {
@@ -74,13 +74,13 @@ export default function EmailFlow({ email, initial, edit }: {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-[22px] px-5 py-[42px] text-left sm:px-[42px]">
+    <div data-auth-detail className={authPadding + " grid grid-cols-1 gap-6 py-12 text-left"}>
       <button type="button" aria-label="Back" disabled={pending}
         className="-my-2 h-8 w-9 cursor-pointer text-left text-zinc-600"
         onClick={() => step === "inbox" ? go("reset") : step === "reset" ? go("login") : edit()}>
         ←
       </button>
-      <div className="flex min-h-[50px] items-center justify-between gap-3 rounded-lg bg-[#f2f0ed] px-3.5">
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg bg-[#f2f0ed] px-3.5">
         <span className="break-all">{email}</span>
         <button type="button" disabled={pending} onClick={edit}
           className="cursor-pointer font-semibold text-zinc-900 hover:underline">Edit</button>
@@ -104,13 +104,13 @@ export default function EmailFlow({ email, initial, edit }: {
           </p>
         </>
       ) : (
-        <form className="grid gap-[22px]" onSubmit={(event) => {
+        <form className="grid grid-cols-1 gap-6" onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}>
           <div>
             <input type="hidden" autoComplete="username" value={email} />
-            <div className={`flex h-[50px] items-center rounded-lg border ${passwordError
+            <div className={`flex h-14 items-center rounded-lg border ${passwordError
               ? "border-red-600"
               : "border-zinc-200 focus-within:border-zinc-500"}`}>
               <input autoFocus required readOnly={pending} type={visible ? "text" : "password"}

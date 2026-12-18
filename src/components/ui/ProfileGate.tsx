@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getProfile, saveProfile, type Profile } from "@/lib/demo-accounts";
+import { authCard } from "./authStyles";
 import ProfileCompletion from "./ProfileCompletion";
 import WebsiteSetup from "./WebsiteSetup";
 
@@ -49,13 +50,13 @@ function ProfileSetup({ contact }: { contact: string }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] grid grid-cols-1 place-items-center bg-white/70 p-4">
+    <div className="fixed inset-0 z-[100] grid grid-cols-1 place-items-center bg-white/70 p-4 backdrop-blur-[4px]">
       <div
         role="dialog"
         data-profile-setup
         aria-modal="true"
         aria-labelledby="auth-title"
-        className="max-h-[90dvh] min-w-0 w-full max-w-[496px] overflow-y-auto rounded-[20px] bg-white text-center shadow-2xl"
+        className={authCard + " min-w-0 text-center shadow-2xl"}
       >
         <button
           type="button"

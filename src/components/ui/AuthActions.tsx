@@ -1,5 +1,6 @@
 "use client";
 
+import { authCard, authPadding, primary } from "./authStyles";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -56,7 +57,7 @@ function GuestActions() {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
         onClose={() => setActive(false)}
-        className="fixed top-1/2 left-1/2 m-0 h-fit -translate-x-1/2 -translate-y-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-[496px] overflow-y-auto rounded-[20px] border border-zinc-200 bg-white p-0 font-sans text-sm text-[#343344] shadow-lg backdrop:bg-white/70"
+        className={authCard + " fixed top-1/2 left-1/2 m-0 h-fit -translate-x-1/2 -translate-y-1/2 max-sm:w-[calc(100%-32px)] border border-zinc-200 p-0 font-sans text-sm text-[#343344] shadow-lg backdrop:bg-white/70 [&:has([data-auth-detail])::backdrop]:backdrop-blur-[4px]"}
       >
         <div className="relative text-center">
           {active && <AuthForm />}
@@ -69,7 +70,6 @@ function GuestActions() {
 const emailError = "Please enter a valid email address.";
 const demoCode = "123456";
 const codeMismatch = "Incorrect code";
-const primary = "h-[42px] w-full cursor-pointer rounded-lg bg-zinc-900 font-semibold text-white disabled:cursor-default disabled:bg-zinc-200 disabled:text-zinc-400";
 
 function AuthForm() {
   const { signIn } = useAuth();
@@ -124,7 +124,7 @@ function AuthForm() {
   }
 
   if (step === "code") return (
-    <form className="grid gap-5 px-5 py-10 text-left sm:px-[42px]"
+    <form data-auth-detail className={authPadding + " grid grid-cols-1 gap-6 py-12 text-left"}
       onSubmit={(event) => {
         event.preventDefault();
         if (code.length === 6) submit(true);
@@ -138,7 +138,7 @@ function AuthForm() {
         }}>←</button>
       <div>
         <h2 id="auth-title" className="text-base font-medium">Enter verification code</h2>
-        <p className="mt-1 break-words text-zinc-600">Enter the demo code {demoCode} for {destination}. No SMS was sent.</p>
+        <p className="mt-1 break-words text-zinc-600">We sent a 6-digit code to {destination}.</p>
       </div>
       <label className="relative flex justify-between gap-1">
         <input ref={input} autoFocus aria-label="Six-digit verification code"
@@ -151,7 +151,7 @@ function AuthForm() {
           }} />
         {Array.from({ length: 6 }, (_, i) => (
           <span key={i} aria-hidden="true"
-            className={`grid aspect-square w-full max-w-12 place-items-center rounded-lg border text-lg font-medium ${wrongCode
+            className={`grid aspect-square w-full min-w-0 max-w-14 place-items-center rounded-lg border text-lg font-medium ${wrongCode
               ? "border-red-600 text-red-600"
               : i === Math.min(5, code.length) ? "border-zinc-200 peer-focus:border-zinc-600" : "border-zinc-200"}`}>
             {code[i]}
@@ -172,11 +172,11 @@ function AuthForm() {
 
   return (
     <>
-      <div className="px-5 pt-[42px] pb-7 sm:px-[42px]">
-        <div aria-hidden="true" className="mx-auto mb-5 size-[62px] rounded-full bg-[repeating-conic-gradient(#eee_0_25%,#fafafa_0_50%)] bg-size-[8px_8px]" />
+      <div className={authPadding + " pt-12 pb-8"}>
+        <div aria-hidden="true" className="mx-auto mb-6 size-[70px] rounded-full bg-[repeating-conic-gradient(#eee_0_25%,#fafafa_0_50%)] bg-size-[8px_8px]" />
         <h2 id="auth-title" className="text-lg font-semibold">Welcome to Creators.app</h2>
         <p className="mt-1 text-zinc-600">Please sign in or sign up below.</p>
-        <form noValidate className="mt-6 grid gap-5" onSubmit={(event) => {
+        <form noValidate className="mt-7 grid grid-cols-1 gap-[22px]" onSubmit={(event) => {
           event.preventDefault();
           if (!canContinue) return;
           if (!mobile && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(contact)) {
@@ -200,7 +200,7 @@ function AuthForm() {
               {mobile ? "✉  Use Email" : "Use Mobile Number"}
             </button>
           </div>
-          <div className={`flex h-12 items-center rounded-lg border px-3 text-base sm:text-sm ${invalidEmail
+          <div className={`flex h-14 items-center rounded-lg border px-3 text-base sm:text-sm ${invalidEmail
             ? "border-red-600"
             : "border-zinc-200 focus-within:ring-2 focus-within:ring-zinc-500"}`}>
             {mobile && <span className={contact ? "mr-1" : "mr-1 text-zinc-500"}>+91</span>}
@@ -228,10 +228,10 @@ function AuthForm() {
         </form>
       </div>
       {!mobile && (
-          <div className="grid gap-2 border-t border-zinc-100 px-5 pt-7 pb-[42px] sm:px-[42px]">
+          <div className={authPadding + " grid gap-2.5 border-t border-zinc-100 pt-8 pb-12"}>
             {["Google", "Apple"].map((provider) => (
               <button key={provider} type="button" onClick={() => setError("Social sign-in is not connected yet.")}
-                className="flex min-h-[38px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 font-semibold hover:bg-zinc-100">
+                className="flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 font-semibold hover:bg-zinc-100">
                 {provider === "Google" ? (
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" strokeWidth="3.4">
                     <path stroke="#ea4335" d="M2.5 5.8A7.2 7.2 0 0 1 14 3.8" />
