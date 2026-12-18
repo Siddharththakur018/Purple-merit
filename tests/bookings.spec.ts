@@ -143,6 +143,7 @@ test("request panel, decline, undo and more menu", async ({ page: p }) => {
   await p.getByText("View details").first().click();
   const d = p.getByRole("dialog");
   await expect(d).toContainText("₹1,500 paid");
+  await expect(d.locator('img[src*="/calls/req-priya.png"]')).toBeVisible();
   await expect(p.getByText("Total live streams")).toBeVisible();
   await expect(p.getByText("Brands", { exact: true })).toHaveCount(0);
   await p.screenshot({ path: "test-results/panel.png" });
@@ -239,4 +240,35 @@ test("earlier unavailable days appear first and the booking bar clears content",
       expect(bar!.y).toBeGreaterThan(section!.y + section!.height);
     }
   }
+});
+
+test("live notification placement, timeout and fan photos", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 9, 5, 16, 2));
+  await page.goto(base + "/dashboard/bookings");
+  const popup = page
+    .getByRole("status")
+    .filter({ hasText: "Kabir is waiting" });
+  await expect(popup).toBeVisible();
+  const manage = page.getByRole("link", { name: /Manage availability/ });
+  for (const width of [1440, 1200, 900, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    const headerButton = (await manage.boundingBox())!;
+    const notice = (await popup.boundingBox())!;
+    expect(notice.y).toBeGreaterThanOrEqual(
+      headerButton.y + headerButton.height,
+    );
+    if (width === 1440) expect(notice.y).toBe(80);
+  }
+  await expect(page.locator('img[src*="/calls/kabir.png"]')).toHaveCount(2);
+  for (const id of ["req-priya", "req-rohan", "kabir", "ananya", "meera"]) {
+    await expect(
+      page.locator('img[src*="/calls/' + id + '.png"]').first(),
+    ).toHaveJSProperty("naturalWidth", 96);
+  }
+  await expect(popup).toBeHidden({ timeout: 10000 });
+  await page.goto(base + "/dashboard/bookings/availability");
+  await expect(page.getByText("Weekly hours")).toBeVisible();
+  await expect(popup).toHaveCount(0);
 });

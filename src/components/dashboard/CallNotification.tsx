@@ -6,6 +6,7 @@ import {
   workspace,
 } from "@/components/dashboard/styles";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Video, Phone, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -20,9 +21,23 @@ import Toast from "./Toast";
 
 type Reminder = { call: CallRequest; key: string; minutes: number };
 export default function CallNotification() {
+  const path = usePathname();
+  if (path !== "/dashboard" && path !== "/dashboard/bookings")
+    return <BrandNotification />;
+  return <CallReminder home={path === "/dashboard"} />;
+}
+
+function CallReminder({ home }: { home: boolean }) {
   const { user } = useAuth();
   const contact = user ? ("email" in user ? user.email : user.phone) : null;
   const [notice, set] = useState<Reminder | null>(null);
+  const [hiddenKey, hide] = useState<string>();
+  const noticeKey = notice?.key;
+  useEffect(() => {
+    if (!noticeKey) return;
+    const timer = setTimeout(() => hide(noticeKey), 8000);
+    return () => clearTimeout(timer);
+  }, [noticeKey]);
   const [joining, setJoining] = useState(false);
   useEffect(() => {
     if (!joining) return;
@@ -80,7 +95,8 @@ export default function CallNotification() {
         </Modal>
       </div>
     );
-  if (!contact || !notice) return <BrandNotification />;
+  if (!contact || !notice || hiddenKey === notice.key)
+    return <BrandNotification />;
   const { call, key, minutes } = notice;
   const live = minutes <= 0,
     name = call.from.split(" ")[0];
@@ -91,7 +107,10 @@ export default function CallNotification() {
   return (
     <aside
       role="status"
-      className="fixed top-3 right-3 z-40 w-[360px] max-w-[calc(100vw-24px)] rounded-2xl border border-(--line) bg-white p-4 text-[13px] shadow-[0_12px_28px_#0003] sm:top-6 sm:right-6"
+      className={
+        "fixed right-6 z-40 w-[360px] max-w-[calc(100vw-48px)] rounded-2xl border border-(--line) bg-white p-4 text-[13px] shadow-[0_12px_28px_#0003] " +
+        (home ? "top-20 md:top-6" : "top-60 min-[768px]:top-40 min-[1200px]:top-20")
+      }
     >
       <div className="flex items-start gap-3">
         <b className="grid size-10 shrink-0 place-items-center rounded-full bg-(--soft) text-[15px]">

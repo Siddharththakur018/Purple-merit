@@ -21,6 +21,7 @@ import {
   saveRequests,
   type CallRequest,
 } from "@/lib/bookings";
+import CallAvatar from "@/components/dashboard/CallAvatar";
 import RequestPanel from "@/components/dashboard/RequestPanel";
 import DeclineModal from "@/components/dashboard/DeclineModal";
 import {
@@ -175,26 +176,6 @@ function Media({ call }: { call: CallRequest }) {
     </span>
   );
 }
-const avatarPhotos: Record<string, string> = {
-  "req-priya": "bg-[url('/calls/req-priya.png')]",
-  "req-rohan": "bg-[url('/calls/req-rohan.png')]",
-  kabir: "bg-[url('/calls/kabir.png')]",
-  ananya: "bg-[url('/calls/ananya.png')]",
-};
-
-function Avatar({ call, photo }: { call: CallRequest; photo: boolean }) {
-  const image = photo && avatarPhotos[call.id];
-  return (
-    <b
-      className={
-        "grid size-6 shrink-0 place-items-center rounded-full bg-(--soft) bg-cover text-[#353343] " +
-        (image || "")
-      }
-    >
-      {!image && call.from[0]}
-    </b>
-  );
-}
 function ConfiguredBookings({ contact }: { contact: string }) {
   const [requests, setRequests] = useState(() => getRequests(contact));
   const [now, tick] = useState(() => Date.now());
@@ -305,7 +286,6 @@ function ConfiguredBookings({ contact }: { contact: string }) {
     : Infinity;
   const canJoin = minutes <= 10;
   const live = minutes <= 0;
-  const photos = !canJoin && !undo;
   const sameDay =
     next &&
     new Date(next.scheduledAt).toDateString() === new Date(now).toDateString();
@@ -394,7 +374,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
             >
               <div className="flex flex-wrap justify-between gap-2">
                 <div className="flex gap-2">
-                  <Avatar call={r} photo={photos} />
+                  <CallAvatar call={r} />
                   <div>
                     <div className="flex flex-wrap items-center gap-x-[18px] text-[11px] font-medium">
                       <strong className="text-[15px] leading-[22px]">
@@ -481,7 +461,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                     <span className="text-lg leading-6">{date.getDate()}</span>
                   </div>
                   <div className="flex gap-2">
-                    <Avatar call={r} photo={photos} />
+                    <CallAvatar call={r} />
                     <div>
                       <b className="text-sm">{r.from}</b>
                       <p className="mt-1 flex items-center gap-2">
@@ -641,9 +621,7 @@ function ConfiguredBookings({ contact }: { contact: string }) {
                 {countdown}
               </div>
               <div className="my-3.5 flex items-center gap-3">
-                <b className="grid size-10 place-items-center rounded-full bg-white/10 text-[15px]">
-                  {next.from[0]}
-                </b>
+                <CallAvatar call={next} size="next" />
                 <div>
                   <b className="text-[15px]">{next.from}</b>
                   <div className="mt-1 text-xs text-[#c9c8d0]">

@@ -1,6 +1,7 @@
 import { action, largeButton, solid } from "@/components/dashboard/styles";
 import { type CallRequest, callDay, interval, money } from "@/lib/bookings";
 import { CalendarDays, Phone, Video, Wallet, X, Clock } from "lucide-react";
+import CallAvatar from "./CallAvatar";
 import Modal from "./Modal";
 
 export default function RequestPanel({
@@ -24,9 +25,7 @@ export default function RequestPanel({
     <Modal variant="request" label={r.from} close={onClose}>
       <div className="flex h-full flex-col gap-5">
         <div className="flex gap-3.5 border-b border-(--line) pb-5">
-          <b className="grid size-[52px] shrink-0 place-items-center rounded-full bg-(--soft) text-xl">
-            {r.from[0]}
-          </b>
+          <CallAvatar call={r} size="panel" />
           <div className="flex-1">
             <h2>{r.from}</h2>
             <p className="mt-1">
