@@ -168,6 +168,10 @@ export type CallRequest = {
   sendBookingLink?: boolean;
 };
 
+function liveStart() {
+  return new Date(Date.now() - 2 * 60000).toISOString();
+}
+
 function createSeedRequests(): CallRequest[] {
   return [
     {
@@ -199,7 +203,7 @@ function createSeedRequests(): CallRequest[] {
       kind: "fan",
       medium: "Video",
       durationMin: 30,
-      scheduledAt: new Date(Date.now() + 135 * 60000).toISOString(),
+      scheduledAt: liveStart(),
       price: 1500,
       message: "Video consultation",
       status: "accepted",
@@ -234,11 +238,25 @@ function requestsKey(contact: string) {
 }
 
 export function getRequests(contact: string): CallRequest[] {
-  const raw = localStorage.getItem(requestsKey(contact));
-  if (raw) return JSON.parse(raw) as CallRequest[];
-  const seeded = createSeedRequests();
-  localStorage.setItem(requestsKey(contact), JSON.stringify(seeded));
-  return seeded;
+  const key = requestsKey(contact);
+  const raw = localStorage.getItem(key);
+  const requests: CallRequest[] = raw ? JSON.parse(raw) : createSeedRequests();
+  // Start the sample call once per demo session, including previously seeded browsers.
+  if (
+    contact.toLowerCase() === "demo@creators.app" &&
+    !sessionStorage.getItem(key)
+  ) {
+    const kabir = requests.find(
+      (r) => r.id === "kabir" && r.status === "accepted",
+    );
+    if (kabir && raw) {
+      kabir.scheduledAt = liveStart();
+      saveRequests(contact, requests);
+    }
+    sessionStorage.setItem(key, "started");
+  }
+  if (!raw) saveRequests(contact, requests);
+  return requests;
 }
 
 export function saveRequests(contact: string, requests: CallRequest[]) {

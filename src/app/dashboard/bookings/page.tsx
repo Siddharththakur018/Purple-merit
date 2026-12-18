@@ -321,7 +321,11 @@ function ConfiguredBookings({ contact }: { contact: string }) {
           ? "in " + Math.floor(minutes / 60) + "h " + (minutes % 60) + "m"
           : callDay(next);
   const openRequest = requests.find((r) => r.id === openId);
-  const join = () => show("Call lobby");
+  const join = () => {
+    if (!live) return show("Call lobby");
+    remember(null);
+    setToast("Joining call…");
+  };
   return (
     <div className={workspace + " pt-8!"}>
       <header>

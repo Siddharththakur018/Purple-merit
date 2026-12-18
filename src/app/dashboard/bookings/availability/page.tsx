@@ -158,7 +158,7 @@ function Editor({ contact }: { contact: string }) {
     }
   }
   return (
-    <div className={workspace + " pb-8!"}>
+    <div className={workspace + " pb-24!"}>
       <button
         className="mb-6 flex items-center gap-2 font-medium text-(--muted)"
         onClick={() => navigate("/dashboard/bookings")}
@@ -326,20 +326,6 @@ function Editor({ contact }: { contact: string }) {
                 Reset to recommended
               </button>
             </section>
-            {!tabbed && (
-              <section className={panel}>
-                <h3>Barter collaborations</h3>
-                <p>
-                  Whether brands can offer you a product-exchange deal instead
-                  of a paid one — based on your Instagram follower count.
-                </p>
-                <b>●　Available to you — under 10,000 Instagram followers</b>
-                <p>
-                  AI never takes a barter call, even if your AI agent is on.
-                  You’ll handle those yourself.
-                </p>
-              </section>
-            )}
           </div>
         </div>
       )}

@@ -207,14 +207,14 @@ export default function Sidebar() {
               className="block rounded-lg px-3 py-2 hover:bg-(--soft)"
               href="/"
             >
-              Visit homepage
+              View website
             </Link>
             <button
               type="button"
               className="w-full rounded-lg px-3 py-2 text-left hover:bg-(--soft)"
               onClick={logout}
             >
-              Log Out
+              Log out
             </button>
           </div>
         </div>

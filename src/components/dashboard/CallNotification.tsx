@@ -6,26 +6,30 @@ import {
   workspace,
 } from "@/components/dashboard/styles";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { Video, Phone, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import {
   type CallRequest,
   getRequests,
-  markNotified,
-  hasNotified,
+  interval,
   isHoursStepDone,
 } from "@/lib/bookings";
 import BrandNotification from "./BrandNotification";
 import Modal from "./Modal";
+import Toast from "./Toast";
 
 type Reminder = { call: CallRequest; key: string; minutes: number };
 export default function CallNotification() {
   const { user } = useAuth();
-  const path = usePathname();
   const contact = user ? ("email" in user ? user.email : user.phone) : null;
   const [notice, set] = useState<Reminder | null>(null);
-  const [lobby, open] = useState<CallRequest | null>(null);
+  const [joining, setJoining] = useState(false);
+  useEffect(() => {
+    if (!joining) return;
+    const timer = setTimeout(() => setJoining(false), 2500);
+    return () => clearTimeout(timer);
+  }, [joining]);
+  const [details, open] = useState<CallRequest | null>(null);
   useEffect(() => {
     if (!contact) return;
     function check() {
@@ -40,7 +44,7 @@ export default function CallNotification() {
         const key =
           call.id + ":" + call.scheduledAt + (delta <= 0 ? ":live" : ":soon");
         if (
-          hasNotified(contact, key) ||
+          sessionStorage.getItem(contact + key) ||
           Number(localStorage.getItem(contact + key)) > now
         )
           continue;
@@ -61,13 +65,14 @@ export default function CallNotification() {
       clearInterval(timer);
     };
   }, [contact]);
-  if (lobby)
+  if (joining) return <Toast message="Joining call…" />;
+  if (details)
     return (
       <div className={workspace + " fixed"}>
-        <Modal label="Call lobby" close={() => open(null)}>
-          <h2>Call lobby</h2>
+        <Modal label="Call details" close={() => open(null)}>
+          <h2>{details.from}</h2>
           <p className="my-5">
-            Demo lobby · {lobby.from} · Live calls are not connected.
+            {interval(details)} · {details.medium} · {details.durationMin} min
           </p>
           <button className={action + largeButton} onClick={() => open(null)}>
             Close
@@ -75,13 +80,12 @@ export default function CallNotification() {
         </Modal>
       </div>
     );
-  if (!contact || !notice || path === "/dashboard/bookings")
-    return <BrandNotification />;
+  if (!contact || !notice) return <BrandNotification />;
   const { call, key, minutes } = notice;
   const live = minutes <= 0,
     name = call.from.split(" ")[0];
   function dismiss() {
-    markNotified(contact!, key);
+    sessionStorage.setItem(contact + key, "dismissed");
     set(null);
   }
   return (
@@ -100,12 +104,16 @@ export default function CallNotification() {
               (live ? "text-[#ca2626]" : "text-(--muted)")
             }
           >
-            {live ? "●  LIVE NOW" : "STARTS IN " + minutes + " MIN"}
+            {live ? "• Live now" : "Starting soon"}
           </b>
           <strong className="my-0.5 block text-[15px] leading-5">
             {live
               ? name + " is waiting — your call has started"
-              : "Your call with " + name + " is coming up"}
+              : "Your call with " +
+                name +
+                " is starting in " +
+                minutes +
+                " min"}
           </strong>
           <div className="text-xs text-(--muted)">
             {call.from} · {call.medium} · {call.durationMin} min
@@ -124,17 +132,18 @@ export default function CallNotification() {
             set(null);
           }}
         >
-          {live ? "Dismiss" : "Remind me in 5 min"}
+          {live ? "Dismiss" : "Remind me later"}
         </button>
         <button
           className={solid + (live ? " bg-[#d94949]!" : "")}
           onClick={() => {
             dismiss();
-            open(call);
+            if (live) setJoining(true);
+            else open(call);
           }}
         >
           {call.medium === "Video" ? <Video size={14} /> : <Phone size={14} />}
-          {live ? "Join now" : "Open lobby"}
+          {live ? "Join now" : "Open details"}
         </button>
       </div>
     </aside>
