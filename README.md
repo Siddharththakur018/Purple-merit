@@ -11,7 +11,7 @@
 
 Use the demo email for the password screen and a live call with Kabir. Use an unused email such as `newuser123@gmail.com` to create an account. Select **Save Photo** after cropping to enable **Continue**. Complete or skip website setup, then select **Set up bookings**.
 
-Mobile login accepts any test number. Other six-digit codes show **Incorrect code**. SMS messages, reset emails and calls are simulated.
+Mobile login accepts any test number. Other six-digit codes show **That code didn't match. Try again.** SMS messages, reset emails and calls are simulated.
 
 Accounts, sessions and booking changes are mock data stored in this browser only. Use test credentials and a sample image.
 

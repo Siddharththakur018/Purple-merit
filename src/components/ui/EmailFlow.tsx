@@ -39,7 +39,7 @@ export default function EmailFlow({ email, initial, edit }: {
 
   const descriptions = {
     login: "Welcome back! Enter your password to continue.",
-    create: "This demo account stays in this browser. Use a test password.",
+    create: "You're creating a new Creators.app account.",
     reset: "We’ll send a reset link to the email above.",
     inbox: `We've sent a password reset link to ${email}.`,
   };
@@ -86,9 +86,6 @@ export default function EmailFlow({ email, initial, edit }: {
           className="cursor-pointer font-semibold text-zinc-900 hover:underline">Edit</button>
       </div>
       <div>
-        {(step === "reset" || step === "inbox") && (
-          <p className="mb-2 text-xs text-zinc-500">Demo only · Email delivery is simulated.</p>
-        )}
         <h2 id="auth-title" className="text-base font-medium">{titles[step]}</h2>
         <p className="mt-1 break-words text-zinc-600">{descriptions[step]}</p>
       </div>

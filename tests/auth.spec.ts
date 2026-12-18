@@ -67,6 +67,9 @@ test("inline validation and returning account", async ({ page }) => {
 test("new account reaches availability via onboarding", async ({ page }) => {
   await page.getByPlaceholder("you@email.com").fill("newuser123@gmail.com");
   await click(page, "Continue with Email");
+  await expect(
+    page.getByText("You're creating a new Creators.app account."),
+  ).toBeVisible();
   await page.getByPlaceholder("Create a password").fill("Example123!");
   await click(page, "Create Account");
   const profile = page.getByRole("dialog", { name: "Complete your profile" });
@@ -124,7 +127,9 @@ test("mobile mock rejects an incorrect code and accepts a retry", async ({
   await expect(boxes.first()).toHaveCSS("height", "56px");
   await code.fill("654321");
   await click(page, "Verify");
-  await expect(page.getByText("Incorrect code", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("That code didn't match. Try again.", { exact: true }),
+  ).toBeVisible();
   await expect(code).toHaveAttribute("aria-invalid", "true");
   await code.fill("123456");
   await click(page, "Verify");
@@ -164,17 +169,18 @@ test("mobile profile fits the card and allows logout before completion", async (
   await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 });
 
-test("reset confirmation and resend identify the simulated email", async ({
+test("reset and confirmation show only the requested copy", async ({
   page,
 }) => {
   await page.getByPlaceholder("you@email.com").fill("demo@creators.app");
   await click(page, "Continue with Email");
   await click(page, "Forgot password?");
+  await expect(page.getByText(/Email delivery is simulated/)).toHaveCount(0);
   await click(page, "Send Reset Link");
   await expect(
     page.getByText("We've sent a password reset link to demo@creators.app."),
   ).toBeVisible();
-  await expect(page.getByText(/Email delivery is simulated/)).toBeVisible();
+  await expect(page.getByText(/Email delivery is simulated/)).toHaveCount(0);
   await click(page, "Resend link");
   await expect(page.getByText("We've sent another reset link.")).toBeVisible();
 });

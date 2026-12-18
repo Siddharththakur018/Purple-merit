@@ -69,7 +69,7 @@ function GuestActions() {
 
 const emailError = "Please enter a valid email address.";
 const demoCode = "123456";
-const codeMismatch = "Incorrect code";
+const codeMismatch = "That code didn't match. Try again.";
 
 function AuthForm() {
   const { signIn } = useAuth();
