@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import FieldError from "./FieldError";
 import EmailFlow from "./EmailFlow";
-import { hasAccount, rememberPhone } from "@/lib/demo-accounts";
-import { checkTestContact } from "@/app/test-auth";
+import { getProfile, hasAccount, rememberPhone } from "@/lib/demo-accounts";
+import { useRouter } from "next/navigation";
 
 export default function AuthActions() {
   const { user, isLoading, logout } = useAuth();
@@ -67,7 +67,8 @@ function GuestActions() {
 }
 
 const emailError = "Please enter a valid email address.";
-const codeMismatch = "That code didn't match. Try again.";
+const demoCode = "123456";
+const codeMismatch = "Incorrect code";
 const primary = "h-[42px] w-full cursor-pointer rounded-lg bg-zinc-900 font-semibold text-white disabled:cursor-default disabled:bg-zinc-200 disabled:text-zinc-400";
 
 function AuthForm() {
@@ -76,7 +77,7 @@ function AuthForm() {
   const [contact, setContact] = useState("");
   const [step, setStep] = useState<"contact" | "code" | "login" | "create">("contact");
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+  const router = useRouter();
   const [seconds, setSeconds] = useState(0);
   const [code, setCode] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -87,37 +88,30 @@ function AuthForm() {
     return () => clearTimeout(timer);
   }, [seconds]);
 
-  const digits = contact.replace(/[ ()-]/g, "");
-  const canContinue = mobile ? /^(?:[+]91)?[0-9]{10}$/.test(digits) : contact.trim().length > 0;
-  const destination = mobile
-    ? "+91 " + digits.slice(-10, -5) + " " + digits.slice(-5)
-    : contact;
+  const canContinue = contact.trim().length > 0;
+  const destination = "+91 " + contact.replace(/^(\d{5})(\d{5})$/, "$1 $2");
 
-  async function submit(verify: boolean) {
-    setPending(true);
+  function submit(verify: boolean) {
     setError("");
     try {
       if (!mobile) {
         setStep(hasAccount(contact) ? "login" : "create");
-        return;
-      }
-      const message = await checkTestContact(contact, verify ? code : undefined);
-      if (message) {
-        setError(message === "invalid-code" ? codeMismatch : message);
-        input.current?.select();
-      } else if (verify) {
-        rememberPhone(contact);
-        signIn("+91" + contact);
-      } else {
+      } else if (!verify) {
         setCode("");
         setSeconds(30);
         setStep("code");
         input.current?.focus();
+      } else if (code !== demoCode) {
+        setError(codeMismatch);
+        input.current?.select();
+      } else {
+        const phone = "+91" + contact;
+        rememberPhone(contact);
+        signIn(phone);
+        if (getProfile(phone)) router.push("/dashboard/bookings");
       }
     } catch {
       setError("Could not complete sign-in. Check browser storage and try again.");
-    } finally {
-      setPending(false);
     }
   }
 
@@ -133,9 +127,9 @@ function AuthForm() {
     <form className="grid gap-5 px-5 py-10 text-left sm:px-[42px]"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!pending && code.length === 6) submit(true);
+        if (code.length === 6) submit(true);
       }}>
-      <button type="button" aria-label="Back" disabled={pending}
+      <button type="button" aria-label="Back"
         className="-my-2 w-9 cursor-pointer text-lg text-zinc-600"
         onClick={() => {
           setStep("contact");
@@ -144,13 +138,13 @@ function AuthForm() {
         }}>←</button>
       <div>
         <h2 id="auth-title" className="text-base font-medium">Enter verification code</h2>
-        <p className="mt-1 break-words text-zinc-600">Enter the 6-digit test code for {destination}. No SMS was sent.</p>
+        <p className="mt-1 break-words text-zinc-600">Enter the demo code {demoCode} for {destination}. No SMS was sent.</p>
       </div>
       <label className="relative flex justify-between gap-1">
         <input ref={input} autoFocus aria-label="Six-digit verification code"
           aria-invalid={wrongCode} aria-describedby={error ? "code-error" : undefined}
           className="peer absolute inset-0 z-10 size-full cursor-text opacity-0"
-          inputMode="numeric" autoComplete="one-time-code" readOnly={pending}
+          inputMode="numeric" autoComplete="one-time-code"
           value={code} onChange={(event) => {
             setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6));
             setError("");
@@ -167,12 +161,12 @@ function AuthForm() {
       {error && <FieldError id="code-error" message={error} />}
       <div className="text-center text-xs text-zinc-600">
         Didn’t get a code?{" "}
-        <button type="button" disabled={pending || seconds > 0} onClick={() => submit(false)}
+        <button type="button" disabled={seconds > 0} onClick={() => submit(false)}
           className="cursor-pointer text-zinc-800 enabled:underline disabled:cursor-default">
           {seconds ? `Resend in 00:${String(seconds).padStart(2, "0")}` : "Resend"}
         </button>
       </div>
-      <button className={primary} disabled={pending || code.length !== 6}>Verify</button>
+      <button className={primary} disabled={code.length !== 6}>Verify</button>
     </form>
   );
 
@@ -184,7 +178,7 @@ function AuthForm() {
         <p className="mt-1 text-zinc-600">Please sign in or sign up below.</p>
         <form noValidate className="mt-6 grid gap-5" onSubmit={(event) => {
           event.preventDefault();
-          if (!canContinue || pending) return;
+          if (!canContinue) return;
           if (!mobile && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(contact)) {
             setError(emailError);
             return;
@@ -193,7 +187,7 @@ function AuthForm() {
         }}>
           <div className="flex flex-wrap justify-between gap-1 font-semibold">
             <label htmlFor="auth-contact">{mobile ? "Mobile number" : "Email"}</label>
-            <button type="button" disabled={pending} className="flex items-center gap-1.5 cursor-pointer text-zinc-600 hover:underline"
+            <button type="button" className="flex items-center gap-1.5 cursor-pointer text-zinc-600 hover:underline"
               onClick={() => {
                 setMobile(!mobile);
                 setContact("");
@@ -213,12 +207,12 @@ function AuthForm() {
             <input key={String(mobile)} id="auth-contact"
               aria-invalid={invalidEmail} aria-describedby={invalidEmail ? "email-error" : undefined}
               type={mobile ? "tel" : "email"}
-              autoComplete={mobile ? "tel" : "email"} required readOnly={pending}
+              autoComplete={mobile ? "tel" : "email"} required
               inputMode={mobile ? "numeric" : "email"}
               value={contact} onChange={(event) => {
                 const value = event.target.value;
                 setContact(mobile
-                  ? value.replace(/[^0-9]/g, "").replace(/^91(?=[0-9]{10}$)/, "").slice(0, 10)
+                  ? value.replace(/[^0-9]/g, "").replace(/^91(?=[0-9]{10}$)/, "")
                   : value);
                 setError("");
               }}
@@ -228,7 +222,7 @@ function AuthForm() {
           {invalidEmail ? (
             <div className="-mt-4"><FieldError id="email-error" message={emailError} /></div>
           ) : feedback}
-          <button className={primary} disabled={!canContinue || pending}>
+          <button className={primary} disabled={!canContinue}>
             {mobile ? "Send Code" : "Continue with Email"}
           </button>
         </form>

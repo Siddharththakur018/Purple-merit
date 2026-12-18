@@ -56,3 +56,19 @@ test("new account reaches availability via onboarding", async ({ page }) => {
   await page.getByRole("link", { name: "Set up bookings" }).click();
   await expect(page.getByText("Weekly hours")).toBeVisible();
 });
+
+test("mobile mock rejects an incorrect code and accepts a retry", async ({ page }) => {
+  await click(page, "Use Mobile Number");
+  await page.getByLabel("Mobile number", { exact: true }).fill("9876543210");
+  await click(page, "Send Code");
+  const code = page.getByLabel("Six-digit verification code");
+  await code.fill("654321");
+  await click(page, "Verify");
+  await expect(page.getByText("Incorrect code", { exact: true })).toBeVisible();
+  await expect(code).toHaveAttribute("aria-invalid", "true");
+  await code.fill("123456");
+  await click(page, "Verify");
+  await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
+});

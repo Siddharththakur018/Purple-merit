@@ -104,7 +104,7 @@ export function readSession() {
     if (!contact) return null;
     const exists = contact.includes("@")
       ? hasAccount(contact)
-      : /^\+91\d{10}$/.test(contact) &&
+      : /^\+91\d+$/.test(contact) &&
         localStorage.getItem("creators:demo:phone:" + contact) === "verified";
     return exists ? contact : null;
   } catch {
